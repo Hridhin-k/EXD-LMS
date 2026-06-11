@@ -1,0 +1,38 @@
+"use client";
+
+import type { Profile } from "@/lib/types/database";
+import { departmentLabel, roleLabel } from "@/lib/utils/format";
+import { AuthProvider } from "@/contexts/auth-context";
+import { ShellProvider } from "./shell-context";
+import { Sidebar } from "./sidebar";
+
+interface DashboardShellProps {
+  profile: Profile;
+  children: React.ReactNode;
+}
+
+export function DashboardShell({ profile, children }: DashboardShellProps) {
+  const department =
+    profile.role === "admin"
+      ? "Organization-wide"
+      : departmentLabel(profile.wing);
+
+  return (
+    <AuthProvider profile={profile}>
+      <ShellProvider>
+        <div className="flex min-h-screen bg-surface">
+          <Sidebar
+            role={profile.role}
+            fullName={profile.full_name}
+            avatarUrl={profile.avatar_url}
+            roleLabel={roleLabel(profile.role)}
+            departmentLabel={department}
+          />
+          <div className="flex min-w-0 flex-1 flex-col bg-background">
+            <div className="animate-page-enter flex-1">{children}</div>
+          </div>
+        </div>
+      </ShellProvider>
+    </AuthProvider>
+  );
+}

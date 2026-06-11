@@ -2,13 +2,13 @@
 
 import { useTransition } from "react";
 import { updateUser } from "@/lib/actions/users";
-import { ROLES, WINGS } from "@/lib/constants";
+import { DEPARTMENTS, ROLES } from "@/lib/constants";
 import type { CompanyWing, Profile, ProfileStatus, UserRole } from "@/lib/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { roleLabel } from "@/lib/utils/format";
+import { departmentLabel, roleLabel } from "@/lib/utils/format";
 
 const STATUSES = [
   { value: "active" as const, label: "Active" },
@@ -30,7 +30,7 @@ export function UsersTable({ users, currentUserId }: UsersTableProps) {
     });
   }
 
-  function handleWing(userId: string, wing: CompanyWing) {
+  function handleDepartment(userId: string, wing: CompanyWing) {
     startTransition(async () => {
       await updateUser({ userId, wing });
     });
@@ -53,7 +53,7 @@ export function UsersTable({ users, currentUserId }: UsersTableProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-stone-100 text-xs font-medium uppercase tracking-wide text-stone-400">
+                <tr className="border-b border-border-subtle text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   <th className="px-6 py-3">Name</th>
                   <th className="px-6 py-3">Email</th>
                   <th className="px-6 py-3">Role</th>
@@ -61,21 +61,19 @@ export function UsersTable({ users, currentUserId }: UsersTableProps) {
                   <th className="px-6 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-border-subtle">
                 {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-stone-50/80">
-                    <td className="px-6 py-4 font-medium text-stone-900">
+                  <tr key={user.id} className="transition-colors hover:bg-surface-muted/50">
+                    <td className="px-6 py-4 font-medium text-foreground">
                       {user.full_name}
                       {user.id === currentUserId && (
                         <Badge className="ml-2">You</Badge>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-stone-600">{user.email}</td>
+                    <td className="px-6 py-4 text-muted">{user.email}</td>
                     <td className="px-6 py-4">
                       {user.id === currentUserId ? (
-                        <span className="text-stone-600">
-                          {roleLabel(user.role)}
-                        </span>
+                        <span className="text-muted">{roleLabel(user.role)}</span>
                       ) : (
                         <Select
                           value={user.role}
@@ -87,12 +85,18 @@ export function UsersTable({ users, currentUserId }: UsersTableProps) {
                     </td>
                     <td className="px-6 py-4">
                       {user.role === "admin" ? (
-                        <span className="text-stone-400">—</span>
+                        <span className="text-muted-foreground">—</span>
+                      ) : user.id === currentUserId ? (
+                        <span className="text-muted">
+                          {departmentLabel(user.wing)}
+                        </span>
                       ) : (
                         <Select
                           value={user.wing ?? "development"}
-                          options={WINGS}
-                          onChange={(v: CompanyWing) => handleWing(user.id, v)}
+                          options={DEPARTMENTS}
+                          onChange={(v: CompanyWing) =>
+                            handleDepartment(user.id, v)
+                          }
                           disabled={isPending}
                         />
                       )}

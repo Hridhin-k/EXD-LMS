@@ -1,4 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
+import {
+  buildProfileSearchOrFilter,
+  ROLE_RANK,
+  type TeamDirectoryParams,
+} from "@/lib/team-directory";
 import type {
   Invitation,
   LateArrival,
@@ -44,7 +49,9 @@ export async function getMyLateArrivals(
   return (data as LateArrival[]) ?? [];
 }
 
-export async function getPendingLeaveRequests(): Promise<
+export async function getPendingLeaveRequests(
+  wing?: Profile["wing"]
+): Promise<
   (LeaveRequest & { employee: Pick<Profile, "full_name" | "email" | "wing"> })[]
 > {
   const supabase = await createClient();
@@ -68,7 +75,7 @@ export async function getPendingLeaveRequests(): Promise<
     ) ?? []
   );
 
-  return (requests as LeaveRequest[]).map((r) => ({
+  const mapped = (requests as LeaveRequest[]).map((r) => ({
     ...r,
     employee: profileMap.get(r.employee_id) ?? {
       full_name: "Unknown",
@@ -76,6 +83,9 @@ export async function getPendingLeaveRequests(): Promise<
       wing: "development" as const,
     },
   }));
+
+  if (!wing) return mapped;
+  return mapped.filter((r) => r.employee.wing === wing);
 }
 
 export async function getAllLeaveRequests(
@@ -143,6 +153,56 @@ export async function getAllProfiles(): Promise<Profile[]> {
     .select("*")
     .order("full_name", { ascending: true });
   return (data as Profile[]) ?? [];
+}
+
+export async function getTeamProfilesCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("profiles")
+    .select("*", { count: "exact", head: true });
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
+export async function searchTeamProfiles(
+  filters: TeamDirectoryParams
+): Promise<{ profiles: Profile[]; filteredCount: number }> {
+  const supabase = await createClient();
+
+  let query = supabase.from("profiles").select("*", { count: "exact" });
+
+  // Admins have wing = null and are org-wide — exclude them when filtering by department.
+  if (filters.department !== "all") {
+    query = query.eq("wing", filters.department);
+  }
+
+  if (filters.q) {
+    query = query.or(buildProfileSearchOrFilter(filters.q));
+  }
+
+  if (filters.sort === "newest") {
+    query = query.order("created_at", { ascending: false });
+  } else {
+    query = query.order("full_name", { ascending: true });
+  }
+
+  const { data, count, error } = await query;
+  if (error) throw new Error(error.message);
+
+  let profiles = (data as Profile[]) ?? [];
+
+  if (filters.sort === "role-leadership") {
+    profiles = [...profiles].sort(
+      (a, b) =>
+        ROLE_RANK[a.role] - ROLE_RANK[b.role] ||
+        a.full_name.localeCompare(b.full_name)
+    );
+  }
+
+  return {
+    profiles,
+    filteredCount: count ?? profiles.length,
+  };
 }
 
 export async function getDepartmentMetrics(wing?: Profile["wing"]) {

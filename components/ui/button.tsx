@@ -4,18 +4,18 @@ import { cn } from "@/lib/utils/cn";
 
 const variants = {
   primary:
-    "bg-stone-900 text-white shadow-sm hover:bg-stone-800 active:bg-stone-950",
+    "bg-accent text-accent-foreground hover:opacity-90 active:opacity-95",
   secondary:
-    "bg-white text-stone-700 border border-stone-200 shadow-sm hover:bg-stone-50 active:bg-stone-100",
-  ghost: "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+    "bg-surface-elevated text-foreground border border-border hover:bg-surface-muted active:bg-border-subtle",
+  ghost: "text-muted hover:bg-surface-muted hover:text-foreground",
   danger:
-    "bg-red-600 text-white shadow-sm hover:bg-red-700 active:bg-red-800",
+    "bg-error text-white hover:opacity-90 active:opacity-95",
 } as const;
 
 const sizes = {
   sm: "h-8 px-3 text-xs rounded-lg",
-  md: "h-10 px-4 text-sm rounded-xl",
-  lg: "h-12 px-6 text-sm rounded-xl",
+  md: "h-10 px-4 text-sm rounded-lg",
+  lg: "h-11 px-5 text-sm rounded-lg",
 } as const;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -42,7 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled}
         className={cn(
-          "inline-flex items-center justify-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex items-center justify-center gap-2 font-medium transition-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
           variants[variant],
           sizes[size],
           className

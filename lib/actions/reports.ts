@@ -7,7 +7,11 @@ import {
   getLateArrivalsWithEmployees,
   getAllLeaveRequests,
 } from "@/lib/data/queries";
-import { wingLabel, leaveTypeLabel, requestStatusLabel } from "@/lib/utils/format";
+import {
+  departmentLabel,
+  leaveTypeLabel,
+  requestStatusLabel,
+} from "@/lib/utils/format";
 import { computeSpikeAlerts } from "@/lib/utils/spike-alerts";
 
 function escapeCsv(value: string | number | null | undefined) {
@@ -50,7 +54,7 @@ export async function generateAttendanceReport() {
   const lines: string[] = [
     "Attendance & Leave Report",
     `Generated,${generatedAt}`,
-    `Scope,${profile.role === "admin" ? "Organization-wide" : wingLabel(profile.wing)}`,
+    `Scope,${profile.role === "admin" ? "Organization-wide" : departmentLabel(profile.wing)}`,
     "",
     "=== Late Arrivals ===",
     "Employee,Email,Department,Date,Arrival Time,Reason,Status",
@@ -61,7 +65,7 @@ export async function generateAttendanceReport() {
       [
         escapeCsv(a.employee.full_name),
         escapeCsv(a.employee.email),
-        escapeCsv(wingLabel(a.employee.wing)),
+        escapeCsv(departmentLabel(a.employee.wing)),
         escapeCsv(a.date),
         escapeCsv(a.arrival_time),
         escapeCsv(a.reason),
@@ -70,13 +74,17 @@ export async function generateAttendanceReport() {
     );
   }
 
-  lines.push("", "=== Leave Requests ===", "Employee,Department,Type,Start,End,Days,Status,Reason");
+  lines.push(
+    "",
+    "=== Leave Requests ===",
+    "Employee,Department,Type,Start,End,Days,Status,Reason"
+  );
   for (const l of scopedLeaves) {
     const emp = profiles.find((p) => p.id === l.employee_id);
     lines.push(
       [
         escapeCsv(emp?.full_name),
-        escapeCsv(emp?.wing ? wingLabel(emp.wing) : ""),
+        escapeCsv(emp?.wing ? departmentLabel(emp.wing) : ""),
         escapeCsv(leaveTypeLabel(l.leave_type)),
         escapeCsv(l.start_date),
         escapeCsv(l.end_date),
@@ -88,27 +96,20 @@ export async function generateAttendanceReport() {
   }
 
   if (alerts.length > 0) {
-    lines.push("", "=== Spike Alerts ===", "Employee,Count,Severity,Message");
+    lines.push("", "=== Spike Alerts ===", "Employee,Alert,Count");
     for (const alert of alerts) {
       lines.push(
         [
           escapeCsv(alert.name),
-          escapeCsv(alert.count),
-          escapeCsv(alert.severity),
           escapeCsv(alert.message),
+          escapeCsv(alert.count),
         ].join(",")
       );
     }
   }
 
-  lines.push(
-    "",
-    "=== Summary ===",
-    `Total Late Arrivals,${scopedArrivals.length}`,
-    `Total Leave Requests,${scopedLeaves.length}`,
-    `Pending Leaves,${scopedLeaves.filter((l) => l.status === "pending").length}`,
-    `Spike Alerts,${alerts.length}`
-  );
-
-  return { csv: lines.join("\n"), filename };
+  return {
+    csv: lines.join("\n"),
+    filename,
+  };
 }

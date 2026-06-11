@@ -1,0 +1,93 @@
+-- Leave and Attendance Management System Schema
+
+-- Create custom types
+CREATE TYPE user_role AS ENUM ('admin', 'manager', 'employee');
+CREATE TYPE leave_status AS ENUM ('pending', 'approved', 'rejected');
+CREATE TYPE leave_type AS ENUM ('casual', 'sick', 'annual');
+
+-- Profiles table (Extends Supabase Auth)
+CREATE TABLE profiles (
+  id UUID REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  full_name TEXT,
+  role user_role DEFAULT 'employee' NOT NULL,
+  wing TEXT CHECK (wing IN ('Wing A', 'Wing B')),
+  status TEXT DEFAULT 'active',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Invitations table (Invite-only logic)
+CREATE TABLE invitations (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  role user_role DEFAULT 'employee' NOT NULL,
+  wing TEXT CHECK (wing IN ('Wing A', 'Wing B')),
+  invited_at TIMESTAMPTZ DEFAULT NOW(),
+  accepted_at TIMESTAMPTZ,
+  invited_by UUID REFERENCES profiles(id)
+);
+
+-- Leave Requests
+CREATE TABLE leave_requests (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  employee_id UUID REFERENCES profiles(id) NOT NULL,
+  leave_type leave_type NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  reason TEXT,
+  status leave_status DEFAULT 'pending' NOT NULL,
+  reviewed_by UUID REFERENCES profiles(id),
+  review_comment TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Late Arrivals
+CREATE TABLE late_arrivals (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  employee_id UUID REFERENCES profiles(id) NOT NULL,
+  date DATE DEFAULT CURRENT_DATE NOT NULL,
+  arrival_time TIME NOT NULL,
+  reason TEXT,
+  status TEXT DEFAULT 'logged',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Leave Balances
+CREATE TABLE leave_balances (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  employee_id UUID REFERENCES profiles(id) UNIQUE NOT NULL,
+  casual_left INT DEFAULT 10 NOT NULL,
+  sick_left INT DEFAULT 10 NOT NULL,
+  annual_left INT DEFAULT 15 NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- RLS Policies
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invitations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE leave_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE late_arrivals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE leave_balances ENABLE ROW LEVEL SECURITY;
+
+-- Profiles: Users can read all (to see names), but only update their own. Admins can update all.
+CREATE POLICY "Profiles are viewable by everyone" ON profiles FOR SELECT USING (true);
+CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Admins can do everything" ON profiles FOR ALL USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+);
+
+-- Invitations: Only admins can manage invitations.
+CREATE POLICY "Admins manage invitations" ON invitations FOR ALL USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+);
+
+-- Leave Requests: Employees see own, Managers see wing, Admins see all.
+CREATE POLICY "Employees see own leaves" ON leave_requests FOR SELECT USING (employee_id = auth.uid());
+CREATE POLICY "Managers see wing leaves" ON leave_requests FOR SELECT USING (
+  EXISTS (
+    SELECT 1 FROM profiles m, profiles e 
+    WHERE m.id = auth.uid() AND m.role = 'manager' 
+    AND e.id = leave_requests.employee_id AND e.wing = m.wing
+  )
+);

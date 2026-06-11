@@ -1,22 +1,21 @@
 import { Header } from "@/components/layout/header";
-import { LeaveRequestForm } from "@/components/leaves/leave-request-form";
-import { LeaveRequestList } from "@/components/leaves/leave-request-list";
-import { getMyLeaveRequests } from "@/lib/data/queries";
+import { LeaveRequestsWorkspace } from "@/components/employee/leave-requests-workspace";
+import { getLeaveBalance, getMyLeaveRequests } from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
 
 export default async function EmployeeLeavesPage() {
   const profile = await requireRole("employee", "intern");
-  const requests = await getMyLeaveRequests(profile.id);
+
+  const [requests, balance] = await Promise.all([
+    getMyLeaveRequests(profile.id),
+    getLeaveBalance(profile.id),
+  ]);
 
   return (
     <>
-      <Header
-        title="Leave Requests"
-        description="Apply for leave and track your requests"
-      />
-      <div className="space-y-8 p-8">
-        <LeaveRequestForm />
-        <LeaveRequestList requests={requests} />
+      <Header title="Leave Requests" />
+      <div className="p-6 lg:p-8">
+        <LeaveRequestsWorkspace requests={requests} balance={balance} />
       </div>
     </>
   );

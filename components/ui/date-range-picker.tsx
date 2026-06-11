@@ -1,6 +1,5 @@
 "use client";
 
-import * as Popover from "@radix-ui/react-popover";
 import {
   addMonths,
   eachDayOfInterval,
@@ -10,11 +9,10 @@ import {
   isBefore,
   isSameDay,
   isSameMonth,
-  isWeekend,
   startOfMonth,
   subMonths,
 } from "date-fns";
-import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils/cn";
 
@@ -31,41 +29,45 @@ interface DateRangePickerProps {
   maxDate?: Date;
   error?: string;
   className?: string;
+  /** Inline Stitch calendar (default) or compact popover trigger */
+  variant?: "stitch" | "compact";
 }
 
-function formatRange(range: DateRange): string {
-  if (range.from && range.to) {
-    return `${format(range.from, "MMM d, yyyy")} – ${format(range.to, "MMM d, yyyy")}`;
-  }
-  if (range.from) {
-    return `${format(range.from, "MMM d, yyyy")} – Select end`;
-  }
-  return "Select date range";
+const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
+
+function mondayBasedOffset(date: Date) {
+  return (date.getDay() + 6) % 7;
 }
 
 export function DateRangePicker({
-  label,
+  label = "Select Date Range",
   value,
   onChange,
   minDate,
   maxDate,
   error,
   className,
+  variant = "stitch",
 }: DateRangePickerProps) {
-  const [open, setOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState(value.from ?? new Date());
   const [hoverDate, setHoverDate] = useState<Date | null>(null);
 
   const monthStart = startOfMonth(viewMonth);
   const monthEnd = endOfMonth(viewMonth);
   const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
-
-  const leadingBlanks = monthStart.getDay();
+  const leadingBlanks = mondayBasedOffset(monthStart);
   const previewEnd = value.to ?? hoverDate;
 
+  function startOfDay(d: Date) {
+    const x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    return x;
+  }
+
   function isDisabled(day: Date) {
-    if (minDate && isBefore(day, minDate)) return true;
-    if (maxDate && isAfter(day, maxDate)) return true;
+    const dayStart = startOfDay(day);
+    if (minDate && isBefore(dayStart, startOfDay(minDate))) return true;
+    if (maxDate && isAfter(dayStart, startOfDay(maxDate))) return true;
     return false;
   }
 
@@ -89,100 +91,106 @@ export function DateRangePicker({
 
     if (isBefore(day, value.from)) {
       onChange({ from: day, to: value.from });
-      setOpen(false);
       return;
     }
 
     onChange({ from: value.from, to: day });
-    setOpen(false);
+  }
+
+  const calendar = (
+    <div className="flex flex-col gap-3">
+      <div className="mb-1 flex items-center justify-between">
+        <span className="text-xs font-bold text-foreground">{label}</span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setViewMonth(subMonths(viewMonth, 1))}
+            className="rounded p-1 text-muted-foreground transition-colors hover:bg-surface-muted"
+            aria-label="Previous month"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="min-w-[7.5rem] text-center text-xs font-bold text-foreground">
+            {format(viewMonth, "MMMM yyyy")}
+          </span>
+          <button
+            type="button"
+            onClick={() => setViewMonth(addMonths(viewMonth, 1))}
+            className="rounded p-1 text-muted-foreground transition-colors hover:bg-surface-muted"
+            aria-label="Next month"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1">
+        {WEEKDAYS.map((day) => (
+          <div
+            key={day}
+            className="py-1 text-center text-[10px] font-bold uppercase text-muted-foreground/50"
+          >
+            {day}
+          </div>
+        ))}
+
+        {Array.from({ length: leadingBlanks }).map((_, i) => (
+          <div key={`blank-${i}`} className="h-10" aria-hidden />
+        ))}
+
+        {days.map((day) => {
+          const isStart = value.from && isSameDay(day, value.from);
+          const isEnd = value.to && isSameDay(day, value.to);
+          const inRange = isInRange(day);
+          const inMiddle = inRange && !isStart && !isEnd;
+          const disabled = isDisabled(day);
+          const outsideMonth = !isSameMonth(day, viewMonth);
+
+          return (
+            <button
+              key={day.toISOString()}
+              type="button"
+              disabled={disabled}
+              onClick={() => handleDayClick(day)}
+              onMouseEnter={() => value.from && !value.to && setHoverDate(day)}
+              onMouseLeave={() => setHoverDate(null)}
+              className={cn(
+                "mx-auto flex h-10 w-10 items-center justify-center text-sm transition-colors",
+                outsideMonth && "text-muted-foreground/40",
+                isStart &&
+                  "rounded-lg bg-accent font-bold text-accent-foreground",
+                isEnd &&
+                  "rounded-lg bg-accent font-bold text-accent-foreground",
+                inMiddle &&
+                  "bg-accent-container/10 font-medium text-accent-container",
+                !inRange &&
+                  !isStart &&
+                  !isEnd &&
+                  "rounded-lg text-foreground hover:bg-surface-muted",
+                disabled && "cursor-not-allowed opacity-30"
+              )}
+            >
+              {format(day, "d")}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  if (variant === "compact") {
+    return (
+      <div className={cn("flex flex-col gap-1.5", className)}>
+        {calendar}
+        {error && <p className="text-xs text-error">{error}</p>}
+      </div>
+    );
   }
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      {label && (
-        <span className="text-sm font-medium text-stone-700">{label}</span>
-      )}
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger
-          className={cn(
-            "flex h-10 w-full items-center gap-2.5 rounded-xl border border-stone-200 bg-white px-3.5 text-sm shadow-sm transition-colors",
-            "focus:outline-none focus:ring-2 focus:ring-stone-200 data-[state=open]:border-stone-400",
-            error && "border-red-300",
-            !value.from && "text-stone-400"
-          )}
-        >
-          <Calendar className="h-4 w-4 shrink-0 text-stone-400" />
-          <span className="truncate">{formatRange(value)}</span>
-        </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Content
-            className="z-50 w-[300px] rounded-2xl border border-stone-200 bg-white p-4 shadow-xl"
-            sideOffset={4}
-            align="start"
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setViewMonth(subMonths(viewMonth, 1))}
-                className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <span className="text-sm font-semibold text-stone-800">
-                {format(viewMonth, "MMMM yyyy")}
-              </span>
-              <button
-                type="button"
-                onClick={() => setViewMonth(addMonths(viewMonth, 1))}
-                className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="mb-2 grid grid-cols-7 text-center text-[11px] font-medium uppercase tracking-wide text-stone-400">
-              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                <span key={d}>{d}</span>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-0.5">
-              {Array.from({ length: leadingBlanks }).map((_, i) => (
-                <span key={`blank-${i}`} />
-              ))}
-              {days.map((day) => {
-                const selected =
-                  (value.from && isSameDay(day, value.from)) ||
-                  (value.to && isSameDay(day, value.to));
-                const inRange = isInRange(day);
-                const disabled = isDisabled(day);
-
-                return (
-                  <button
-                    key={day.toISOString()}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => handleDayClick(day)}
-                    onMouseEnter={() => value.from && !value.to && setHoverDate(day)}
-                    onMouseLeave={() => setHoverDate(null)}
-                    className={cn(
-                      "relative h-9 rounded-lg text-sm transition-colors",
-                      !isSameMonth(day, viewMonth) && "text-stone-300",
-                      isSameMonth(day, viewMonth) && "text-stone-700",
-                      isWeekend(day) && isSameMonth(day, viewMonth) && "text-stone-400",
-                      inRange && !selected && "bg-stone-100",
-                      selected && "bg-stone-900 font-medium text-white",
-                      disabled && "cursor-not-allowed opacity-30",
-                      !disabled && !selected && "hover:bg-stone-100"
-                    )}
-                  >
-                    {format(day, "d")}
-                  </button>
-                );
-              })}
-            </div>
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+    <div className={cn("flex flex-col", className)}>
+      {calendar}
+      {error && <p className="mt-2 text-xs text-error">{error}</p>}
     </div>
   );
 }

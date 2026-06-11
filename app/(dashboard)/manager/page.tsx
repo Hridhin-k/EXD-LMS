@@ -1,93 +1,119 @@
 import Link from "next/link";
 import { Header } from "@/components/layout/header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardBody } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { StatCard } from "@/components/ui/stat-card";
+import { PageHero } from "@/components/control-center/page-hero";
+import { MetricBento } from "@/components/control-center/metric-bento";
+import { ApprovalQueuePanel } from "@/components/control-center/approval-queue-panel";
+import { LateWeekPanel } from "@/components/control-center/late-week-panel";
 import { SpikeAlerts } from "@/components/manager/spike-alerts";
+import { Button } from "@/components/ui/button";
 import {
   getDepartmentMetrics,
   getLateArrivalsWithEmployees,
   getPendingLeaveRequests,
 } from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
+import { departmentLabel } from "@/lib/utils/format";
 import {
-  formatDate,
-  leaveTypeLabel,
-  wingLabel,
-} from "@/lib/utils/format";
+  computeApprovalRate,
+  countLateArrivalsOnDate,
+  getWeeklyLateStats,
+} from "@/lib/utils/late-stats";
+import { CalendarOff, Clock, TrendingUp, Users } from "lucide-react";
+import type { LateArrival, Profile } from "@/lib/types/database";
+
+type ArrivalWithEmployee = LateArrival & {
+  employee: Pick<Profile, "full_name" | "email" | "wing">;
+};
+
+function filterByDepartment(
+  arrivals: ArrivalWithEmployee[],
+  wing: Profile["wing"]
+) {
+  if (!wing) return arrivals;
+  return arrivals.filter((a) => a.employee.wing === wing);
+}
 
 export default async function ManagerDashboardPage() {
   const profile = await requireRole("manager");
+  const department = departmentLabel(profile.wing);
 
-  const [pending, lateArrivals, metrics] = await Promise.all([
-    getPendingLeaveRequests(),
+  const [allPending, allLate, metrics] = await Promise.all([
+    getPendingLeaveRequests(profile.wing ?? undefined),
     getLateArrivalsWithEmployees(),
     getDepartmentMetrics(profile.wing ?? undefined),
   ]);
 
+  const lateArrivals = filterByDepartment(allLate, profile.wing);
+  const today = new Date().toISOString().slice(0, 10);
+  const lateToday = countLateArrivalsOnDate(lateArrivals, today);
+  const approvalRate = computeApprovalRate(
+    metrics.approvedLeaves,
+    metrics.leavesThisMonth
+  );
+  const weeklyStats = getWeeklyLateStats(lateArrivals, metrics.headcount);
+
   return (
     <>
-      <Header
-        title="Department Overview"
-        description={`${wingLabel(profile.wing)} — operational efficiency & team attendance`}
-      />
-      <div className="space-y-8 p-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Team Size" value={metrics.headcount} />
-          <StatCard
-            label="Pending Approvals"
-            value={metrics.pendingApprovals}
-            hint="leave requests"
-          />
-          <StatCard
-            label="Leaves This Month"
-            value={metrics.leavesThisMonth}
-            hint={`${metrics.approvedLeaves} approved`}
-          />
-          <StatCard
-            label="Late Arrivals"
-            value={metrics.lateArrivals}
-            hint="this month"
-          />
-        </div>
+      <Header title="Dashboard" />
+      <div className="space-y-8 p-6 lg:p-8">
+        <PageHero
+          title="Manager Oversight"
+          description="Monitor performance, manage leave approvals, and track attendance for your department."
+          scopeLabel={department}
+        />
+
+        <MetricBento
+          metrics={[
+            {
+              label: "Team Size",
+              value: metrics.headcount,
+              hint: `${metrics.employees} employees · ${metrics.interns} interns`,
+              icon: Users,
+            },
+            {
+              label: "Pending Approvals",
+              value: metrics.pendingApprovals,
+              hint: "leave requests awaiting review",
+              icon: CalendarOff,
+            },
+            {
+              label: "Late Arrivals Today",
+              value: lateToday,
+              hint: `${metrics.lateArrivals} this month`,
+              hintTone: lateToday > 0 ? "negative" : "default",
+              icon: Clock,
+              iconClassName: "text-error",
+              iconBgClassName: "bg-red-50",
+            },
+            {
+              label: "Department Performance",
+              value: `${approvalRate}%`,
+              hint: "Leave approval rate this month",
+              hintTone: "positive",
+              icon: TrendingUp,
+              wide: true,
+            },
+          ]}
+        />
 
         <SpikeAlerts arrivals={lateArrivals} />
 
-        <Card
-          title="Pending Leave Requests"
-          description="Review queue — approve or reject with audit comments"
-        >
-          <CardBody className="space-y-4">
-            {pending.length === 0 ? (
-              <EmptyState title="No pending leave requests" />
-            ) : (
-              <>
-                {pending.slice(0, 5).map((req) => (
-                  <div
-                    key={req.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-100 bg-stone-50/50 px-4 py-3"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-stone-900">
-                        {req.employee.full_name}
-                      </p>
-                      <p className="text-xs text-stone-500">
-                        {leaveTypeLabel(req.leave_type)} ·{" "}
-                        {formatDate(req.start_date)} – {formatDate(req.end_date)}
-                      </p>
-                    </div>
-                    <Badge variant="pending">Pending</Badge>
-                  </div>
-                ))}
-                <Button asChild variant="secondary" size="sm">
-                  <Link href="/manager/approvals">Open approval queue</Link>
-                </Button>
-              </>
-            )}
-          </CardBody>
-        </Card>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <ApprovalQueuePanel
+              requests={allPending.slice(0, 5)}
+              viewAllHref="/manager/approvals"
+              subtitle={`Pending requests from ${department}.`}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <LateWeekPanel stats={weeklyStats} teamSize={metrics.headcount} />
+          </div>
+        </div>
+
+        <Button asChild variant="secondary" size="sm">
+          <Link href="/manager/late">Open late monitoring</Link>
+        </Button>
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import { Header } from "@/components/layout/header";
-import { ProfileForm } from "@/components/profile/profile-form";
+import { AccountSettings } from "@/components/profile/account-settings";
 import { requireRole } from "@/lib/auth/require-role";
 
 export default async function ManagerProfilePage() {
@@ -7,12 +7,9 @@ export default async function ManagerProfilePage() {
 
   return (
     <>
-      <Header
-        title="Profile"
-        description="Manage your personal information"
-      />
-      <div className="p-8">
-        <ProfileForm profile={profile} />
+      <Header title="Account Settings" />
+      <div className="p-4 lg:p-5">
+        <AccountSettings profile={profile} />
       </div>
     </>
   );

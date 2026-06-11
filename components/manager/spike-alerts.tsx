@@ -32,7 +32,7 @@ export function SpikeAlerts({ arrivals }: SpikeAlertsProps) {
             {alerts.map((alert) => (
               <div
                 key={`${alert.employeeId}-${alert.severity}`}
-                className="flex items-start gap-3 rounded-xl border border-stone-100 bg-stone-50/50 px-4 py-3"
+                className="flex items-start gap-3 rounded-xl border border-border-subtle bg-surface-muted/50 px-4 py-3"
               >
                 <AlertTriangle
                   className={`mt-0.5 h-4 w-4 shrink-0 ${
@@ -42,7 +42,7 @@ export function SpikeAlerts({ arrivals }: SpikeAlertsProps) {
                   }`}
                 />
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-stone-900">
+                  <p className="text-sm font-medium text-foreground">
                     {alert.message}
                   </p>
                 </div>

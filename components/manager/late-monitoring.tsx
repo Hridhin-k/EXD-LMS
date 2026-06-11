@@ -11,10 +11,10 @@ import { StatCard } from "@/components/ui/stat-card";
 import { SpikeAlerts } from "@/components/manager/spike-alerts";
 import { ExportReportButton } from "@/components/reports/export-report-button";
 import {
+  departmentLabel,
   formatDate,
   formatTime,
   lateStatusLabel,
-  wingLabel,
 } from "@/lib/utils/format";
 
 type ArrivalWithEmployee = LateArrival & {
@@ -61,7 +61,7 @@ export function LateMonitoring({ arrivals }: LateMonitoringProps) {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-muted">
           Attendance trends and spike detection for your department
         </p>
         <ExportReportButton label="Export Attendance Report" />
@@ -73,7 +73,7 @@ export function LateMonitoring({ arrivals }: LateMonitoringProps) {
         <StatCard
           label="Late Arrivals This Month"
           value={thisMonth.length}
-          hint="across your department"
+          hint="in your department"
         />
         <StatCard
           label="Employees Affected"
@@ -91,8 +91,10 @@ export function LateMonitoring({ arrivals }: LateMonitoringProps) {
                 className="flex items-center justify-between rounded-xl border border-stone-100 bg-stone-50/50 px-4 py-3"
               >
                 <div>
-                  <p className="text-sm font-medium text-stone-900">{t.name}</p>
-                  <p className="text-xs text-stone-500">{wingLabel(t.wing)}</p>
+                  <p className="text-sm font-medium text-foreground">{t.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {departmentLabel(t.wing)}
+                  </p>
                 </div>
                 <p className="text-lg font-semibold text-stone-900">
                   {t.count}×{" "}

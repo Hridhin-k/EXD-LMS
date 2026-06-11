@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LMS - Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#4f46e5",
+                    "secondary": "#575e70",
+                    "on-secondary-container": "#5c6274",
+                    "on-primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "on-tertiary-container": "#67f4b7",
+                    "on-tertiary": "#ffffff",
+                    "surface-container-low": "#f3f4f5",
+                    "primary-fixed-dim": "#c3c0ff",
+                    "secondary-fixed": "#dce2f7",
+                    "secondary-container": "#d9dff5",
+                    "tertiary-container": "#006e4b",
+                    "on-secondary": "#ffffff",
+                    "inverse-on-surface": "#f0f1f2",
+                    "surface": "#f8f9fa",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-fixed": "#002113",
+                    "on-primary-container": "#dad7ff",
+                    "primary-fixed": "#e2dfff",
+                    "inverse-surface": "#2e3132",
+                    "primary": "#3525cd",
+                    "surface-container-highest": "#e1e3e4",
+                    "background": "#f8f9fa",
+                    "on-surface": "#191c1d",
+                    "on-error": "#ffffff",
+                    "on-surface-variant": "#464555",
+                    "on-secondary-fixed": "#141b2b",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#c3c0ff",
+                    "surface-dim": "#d9dadb",
+                    "surface-bright": "#f8f9fa",
+                    "on-background": "#191c1d",
+                    "outline-variant": "#c7c4d8",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "outline": "#777587",
+                    "tertiary": "#005338",
+                    "error": "#ba1a1a",
+                    "surface-variant": "#e1e3e4",
+                    "on-secondary-fixed-variant": "#404758",
+                    "error-container": "#ffdad6",
+                    "on-primary-fixed": "#0f0069",
+                    "surface-container-high": "#e7e8e9",
+                    "secondary-fixed-dim": "#c0c6db",
+                    "surface-container": "#edeeef",
+                    "on-primary-fixed-variant": "#3323cc",
+                    "surface-tint": "#4d44e3",
+                    "tertiary-fixed": "#6ffbbe"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "container-margin": "32px",
+                    "xl": "48px",
+                    "xs": "4px",
+                    "gutter": "24px",
+                    "base": "4px",
+                    "md": "16px",
+                    "lg": "24px"
+            },
+            "fontFamily": {
+                    "label-md": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "headline-sm": ["16px", {"lineHeight": "24px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .micro-shadow {
+            box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05), 0px 4px 6px -1px rgba(0, 0, 0, 0.02);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-lg h-16 bg-surface border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<span class="text-headline-lg font-headline-lg font-bold text-primary">LMS</span>
+<div class="hidden md:flex ml-xl gap-lg">
+<a class="text-primary font-bold border-b-2 border-primary py-xs text-label-md font-label-md" href="#">Dashboard</a>
+<a class="text-on-surface-variant hover:bg-surface-container-low transition-colors px-md py-xs rounded-lg text-label-md font-label-md" href="#">Reports</a>
+<a class="text-on-surface-variant hover:bg-surface-container-low transition-colors px-md py-xs rounded-lg text-label-md font-label-md" href="#">Organization</a>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="bg-surface-container-low border-none rounded-full pl-10 pr-4 py-2 text-body-md focus:ring-2 focus:ring-primary/20 w-64" placeholder="Search employee..." type="text"/>
+</div>
+<button class="material-symbols-outlined p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full">notifications</button>
+<button class="material-symbols-outlined p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full">help</button>
+<div class="flex items-center gap-sm ml-sm">
+<span class="text-label-md font-label-md text-on-surface-variant">Employee</span>
+<img alt="User Profile Avatar" class="w-8 h-8 rounded-full bg-secondary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA45CtOLX7aoIj9W9aQkf0uhut2dcvXCyDQ4KnHS_3uno6p8gZHtSvIhziNmx3PPrhGz-yz1UGhGKtRaYOyBWBmfmZiPZt6eV4GCO3mGLCA1Dt20qHuaY3Fv1ik3nWohWnXJb8aAS9gZOP0OF9HsL5I399yJD-29Wubu_SXNrop1SYXpSR63EjGkxwc5Dg1FL_JOcFWNE5Vywnf7_qpXX1r8XBXfF2nVdvQdWZb60iZkanbkooPQMJywkGQxFXM2QzVQoR3nuBQLZ-R"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full flex flex-col py-lg px-md z-50 w-64 bg-surface-container-lowest border-r border-outline-variant pt-20">
+<div class="flex items-center gap-md mb-xl px-sm">
+<img alt="HR Manager" class="w-10 h-10 rounded-xl micro-shadow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyJR1YVMDRk4Pt05KO6yeBF35pWIpJYcU-7BIK_ecvKGMkn8Bpae6KSVu5Hj4x939jPWmYFm_Yrpvn10gX3CUtyTSfGa_v04ofvhHOq71RhFtSU6m01oTjg9JYY1q6vXhwHFllBp3g4aaDbqBz9ITWWKWqeBdFHtsdjyuToRihSFAdkJflu8wHN-TrX55Ifa6aABm-1fMnX_7jPx1hbWLVG9iy1EAXyIcttgmxmowS4H2-hEuauLUrOFwZPBQwp_iffw8jpCk52pjs"/>
+<div>
+<p class="text-body-md font-bold text-on-surface">Alex Rivers</p>
+<p class="text-label-md text-on-surface-variant">HR Administrator</p>
+</div>
+</div>
+<div class="flex-1 space-y-2">
+<a class="flex items-center gap-md px-md py-3 text-primary font-bold bg-primary-container/10 rounded-lg text-label-md font-label-md transition-all scale-95 duration-100" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-md px-md py-3 text-on-secondary-fixed-variant hover:bg-surface-container transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+                Leave Requests
+            </a>
+<a class="flex items-center gap-md px-md py-3 text-on-secondary-fixed-variant hover:bg-surface-container transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined">history_toggle_off</span>
+                Late Logs
+            </a>
+<a class="flex items-center gap-md px-md py-3 text-on-secondary-fixed-variant hover:bg-surface-container transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined">groups</span>
+                Team
+            </a>
+<a class="flex items-center gap-md px-md py-3 text-on-secondary-fixed-variant hover:bg-surface-container transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</div>
+<button class="mt-xl bg-primary text-on-primary py-3 px-md rounded-xl font-bold flex items-center justify-center gap-sm micro-shadow hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined">add</span>
+            New Request
+        </button>
+<div class="mt-auto pt-lg border-t border-outline-variant space-y-2">
+<a class="flex items-center gap-md px-md py-2 text-on-secondary-fixed-variant hover:bg-surface-container transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined">help</span>
+                Help Center
+            </a>
+<a class="flex items-center gap-md px-md py-2 text-error hover:bg-error-container/20 transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined">logout</span>
+                Logout
+            </a>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="ml-64 pt-24 px-container-margin pb-xl min-h-screen">
+<!-- Header & Wing Filter -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-xl gap-lg">
+<div>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-2">Manager Oversight</h1>
+<p class="text-body-lg text-on-surface-variant max-w-2xl">Monitor performance, manage leave approvals, and handle wing assignments from your central admin hub.</p>
+</div>
+<!-- Bespoke Wing Dropdown -->
+<div class="relative group w-full md:w-64">
+<label class="text-label-md text-on-surface-variant block mb-2 px-1">Active Oversight</label>
+<button class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-md py-3 flex justify-between items-center micro-shadow hover:border-primary transition-colors" id="wingDropdown">
+<span class="font-bold flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                        Wing A - Global Operations
+                    </span>
+<span class="material-symbols-outlined text-outline">expand_more</span>
+</button>
+<!-- Dropdown Menu (Hidden by default) -->
+<div class="absolute top-full left-0 w-full mt-2 bg-surface-container-lowest rounded-xl micro-shadow border border-outline-variant overflow-hidden z-20 hidden group-hover:block">
+<div class="p-2">
+<button class="w-full text-left px-md py-3 hover:bg-surface-container-low rounded-lg transition-colors flex items-center gap-2 font-bold text-primary">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                            Wing A - Global Operations
+                        </button>
+<button class="w-full text-left px-md py-3 hover:bg-surface-container-low rounded-lg transition-colors flex items-center gap-2 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                            Wing B - Creative Studio
+                        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Global Analytics Bento -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-xl">
+<div class="bg-surface-container-lowest p-lg rounded-xl micro-shadow border border-outline-variant flex flex-col justify-between h-40">
+<div class="flex justify-between">
+<span class="text-label-md text-on-surface-variant">Active Leaves</span>
+<span class="material-symbols-outlined text-primary bg-primary-container/10 p-2 rounded-lg">event_busy</span>
+</div>
+<div>
+<h3 class="text-display-lg font-display-lg">12</h3>
+<p class="text-label-md text-tertiary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">trending_down</span> 
+                        -2 from yesterday
+                    </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl micro-shadow border border-outline-variant flex flex-col justify-between h-40">
+<div class="flex justify-between">
+<span class="text-label-md text-on-surface-variant">Late Arrivals Today</span>
+<span class="material-symbols-outlined text-error bg-error-container/20 p-2 rounded-lg">schedule</span>
+</div>
+<div>
+<h3 class="text-display-lg font-display-lg">04</h3>
+<p class="text-label-md text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">trending_up</span> 
+                        +1 spike alert
+                    </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl micro-shadow border border-outline-variant flex flex-col justify-between h-40 md:col-span-2 relative overflow-hidden">
+
+<div class="relative z-10">
+<div class="flex justify-between mb-2">
+<span class="text-label-md text-on-surface-variant">Wing Performance Index</span>
+<span class="text-primary font-bold text-label-md">Top Performing</span>
+</div>
+<div class="flex items-end gap-md">
+<h3 class="text-display-lg font-display-lg">98.4%</h3>
+<div class="flex-1 h-3 bg-surface-container-highest rounded-full mb-2 overflow-hidden">
+<div class="h-full bg-primary w-[98.4%] rounded-full"></div>
+</div>
+</div>
+</div>
+<p class="text-body-md text-on-surface-variant relative z-10">Wing A efficiency is currently 4% above the corporate benchmark for Q3.</p>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Leave Approval Queue -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl micro-shadow border border-outline-variant flex flex-col">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center">
+<div>
+<h2 class="text-headline-md font-headline-md text-on-surface">Leave Approval Queue</h2>
+<p class="text-body-md text-on-surface-variant">Pending requests requiring wing-leader authorization.</p>
+</div>
+<button class="text-primary font-bold text-label-md hover:underline">View All</button>
+</div>
+<div class="flex-1 overflow-y-auto max-h-[600px] custom-scrollbar">
+<div class="divide-y divide-outline-variant">
+<!-- Request Item 1 -->
+<div class="p-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-start gap-lg">
+<img alt="Jane Smith" class="w-12 h-12 rounded-full micro-shadow" data-alt="A professional headshot of a female office worker with a friendly expression, soft studio lighting, high-fidelity corporate aesthetic, blurred office background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD756lWyTPR40vZva8tPCb4VFDLGdOcswQicmV9ZczXoQ7hk4HvFTSc9jW5uYajPJGYyarI5a4H5-prlzjJrAN5aRu2TIamOnuNi6F5Ungq18GJ7s09tLdoT5IFDC6xoRkJGfsN4PQ5zis1Db9X2gMcZXwqcoFgqfkDeDiLYOw9TEok5E4IW0YOYUmgUSS9cDCvJBibULZ93k0mqiUDhSzhMFOHcjKfkCR_oNMZONkHxbsacFI3b24OCUU9VLTPsWKoMEzcujhVMb-X"/>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h4 class="font-bold text-on-surface">Jane Smith</h4>
+<p class="text-label-md text-on-surface-variant">Senior Developer • Sick Leave</p>
+</div>
+<div class="text-right">
+<span class="text-label-md font-bold text-on-surface">Sep 24 - Sep 26</span>
+<p class="text-xs text-on-surface-variant">3 working days</p>
+</div>
+</div>
+<p class="text-body-md text-on-surface-variant mb-4 italic">"Recovering from seasonal flu. Documents attached."</p>
+<div class="flex flex-col md:flex-row gap-md items-center">
+<input class="flex-1 bg-surface-container border border-outline-variant rounded-lg px-md py-2 text-body-md focus:ring-1 focus:ring-primary" placeholder="Add a comment..." type="text"/>
+<div class="flex gap-sm">
+<button class="bg-error-container/20 text-error px-md py-2 rounded-lg font-bold text-label-md hover:bg-error-container/40 transition-all">Reject</button>
+<button class="bg-primary text-on-primary px-lg py-2 rounded-lg font-bold text-label-md hover:opacity-90 transition-all">Approve</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Request Item 2 -->
+<div class="p-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-start gap-lg">
+<img alt="Marcus Knight" class="w-12 h-12 rounded-full micro-shadow" data-alt="A professional headshot of a male administrative worker with a clean-cut look, high-key lighting, minimalist corporate style, wearing a light-colored button-down shirt." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR2nmWl6gCHG1J_UtecFX10x-qWg1TvRAEtQytkYC5hP4iZOFM4h3yS7YmURRw3aeMx0NjnqgTJjeI9kdFnAHAHxaNU1Gzi2mqYOK-Vqt7UaE5ZOc6id3-XmLwCZOd-W6WyPwxmyT38hEexkdy1o8-Khs75HFOWsFdWU9zud4bsuvtcMsURMAQt0EwV3imkBOvht1SMSlRpxMRW7Tf3mcd_9dD5Dyh0wEqWZwNRqDdEiZepvUt3CbYFBWko4FFgyxuOmoQj_iP6qTM"/>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h4 class="font-bold text-on-surface">Marcus Knight</h4>
+<p class="text-label-md text-on-surface-variant">Product Designer • Annual Leave</p>
+</div>
+<div class="text-right">
+<span class="text-label-md font-bold text-on-surface">Oct 10 - Oct 15</span>
+<p class="text-xs text-on-surface-variant">5 working days</p>
+</div>
+</div>
+<p class="text-body-md text-on-surface-variant mb-4 italic">"Family vacation scheduled months ago."</p>
+<div class="flex flex-col md:flex-row gap-md items-center">
+<input class="flex-1 bg-surface-container border border-outline-variant rounded-lg px-md py-2 text-body-md focus:ring-1 focus:ring-primary" placeholder="Add a comment..." type="text"/>
+<div class="flex gap-sm">
+<button class="bg-error-container/20 text-error px-md py-2 rounded-lg font-bold text-label-md hover:bg-error-container/40 transition-all">Reject</button>
+<button class="bg-primary text-on-primary px-lg py-2 rounded-lg font-bold text-label-md hover:opacity-90 transition-all">Approve</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Panels -->
+<div class="lg:col-span-4 space-y-gutter">
+<!-- Late Arrival Monitoring -->
+<div class="bg-surface-container-lowest rounded-xl micro-shadow border border-outline-variant p-lg">
+<h2 class="text-headline-sm font-headline-sm text-on-surface mb-lg">Late Arrival Monitoring</h2>
+<div class="space-y-md">
+<div class="flex items-center justify-between">
+<span class="text-label-md text-on-surface-variant">Monday</span>
+<div class="flex-1 mx-md h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error w-[15%] rounded-full"></div>
+</div>
+<span class="text-label-md font-bold">15%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-label-md text-on-surface-variant">Tuesday</span>
+<div class="flex-1 mx-md h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error w-[42%] rounded-full"></div>
+</div>
+<span class="text-label-md font-bold">42%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-label-md text-on-surface-variant">Wednesday</span>
+<div class="flex-1 mx-md h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[08%] rounded-full"></div>
+</div>
+<span class="text-label-md font-bold">08%</span>
+</div>
+</div>
+<div class="mt-lg pt-lg border-t border-outline-variant">
+<p class="text-body-md text-on-surface-variant mb-4">Target: Maintain below <span class="font-bold text-primary">5%</span> daily.</p>
+<button class="w-full py-2 bg-surface-container-low text-primary font-bold text-label-md rounded-lg hover:bg-surface-container-high transition-colors">Download Analytics Report</button>
+</div>
+</div>
+<!-- User Management (Admin Only) -->
+<div class="bg-surface-container-lowest rounded-xl micro-shadow border border-outline-variant p-lg">
+<div class="flex items-center gap-2 mb-lg">
+<span class="material-symbols-outlined text-primary">admin_panel_settings</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Invite Personnel</h2>
+</div>
+<form class="space-y-md">
+<div>
+<label class="text-label-md text-on-surface-variant block mb-sm">Email Address</label>
+<input class="w-full bg-surface-container border border-outline-variant rounded-lg px-md py-3 text-body-md focus:ring-2 focus:ring-primary/20" placeholder="example@company.com" type="email"/>
+</div>
+<div class="grid grid-cols-2 gap-sm">
+<div>
+<label class="text-label-md text-on-surface-variant block mb-sm">Role</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container border border-outline-variant rounded-lg px-md py-3 text-body-md focus:ring-2 focus:ring-primary/20">
+<option>Employee</option>
+<option>Manager</option>
+<option>Wing Lead</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">expand_more</span>
+</div>
+</div>
+<div>
+<label class="text-label-md text-on-surface-variant block mb-sm">Wing</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container border border-outline-variant rounded-lg px-md py-3 text-body-md focus:ring-2 focus:ring-primary/20">
+<option>Wing A</option>
+<option>Wing B</option>
+<option>Float</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">expand_more</span>
+</div>
+</div>
+</div>
+<button class="w-full py-3 bg-primary text-on-primary font-bold rounded-xl micro-shadow hover:opacity-90 transition-all flex items-center justify-center gap-sm mt-md" type="submit">
+<span class="material-symbols-outlined">send</span>
+                            Send Invitation
+                        </button>
+</form>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Micro-interactions for Dropdown
+        const dropdownBtn = document.getElementById('wingDropdown');
+        dropdownBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Dropdown logic handled by group-hover for simplicity, 
+            // but JS could toggle 'hidden' for more robust mobile support
+        });
+
+        // Hover effect for nav links
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelectorAll('nav a').forEach(l => l.classList.remove('text-primary', 'bg-primary-container/10', 'font-bold'));
+                link.classList.add('text-primary', 'bg-primary-container/10', 'font-bold');
+            });
+        });
+    </script>
+</body></html>

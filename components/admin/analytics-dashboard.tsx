@@ -2,8 +2,10 @@ import { getAllProfiles } from "@/lib/data/queries";
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ListRow } from "@/components/ui/list-row";
 import { DepartmentOversight } from "@/components/admin/department-oversight";
 import { ExportReportButton } from "@/components/reports/export-report-button";
+import { departmentLabel } from "@/lib/utils/format";
 
 interface AnalyticsDashboardProps {
   analytics: {
@@ -48,7 +50,7 @@ export async function AnalyticsDashboard({
   const lateTrends = Object.entries(analytics.lateByEmployee)
     .map(([id, count]) => ({
       name: profileMap.get(id)?.full_name ?? "Unknown",
-      role: profileMap.get(id)?.role ?? "employee",
+      department: departmentLabel(profileMap.get(id)?.wing),
       count,
     }))
     .sort((a, b) => b.count - a.count);
@@ -56,8 +58,8 @@ export async function AnalyticsDashboard({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-stone-500">
-          Organization-wide attendance and leave insights
+        <p className="text-sm text-muted">
+          Organization-wide attendance and leave insights by department
         </p>
         <ExportReportButton label="Export Analytics Report" />
       </div>
@@ -87,7 +89,7 @@ export async function AnalyticsDashboard({
         <StatCard
           label="Interns"
           value={analytics.internCount}
-          hint="across both departments"
+          hint="across departments"
         />
       </div>
 
@@ -106,22 +108,17 @@ export async function AnalyticsDashboard({
           ) : (
             <div className="space-y-3">
               {lateTrends.map((t) => (
-                <div
-                  key={t.name}
-                  className="flex items-center justify-between rounded-xl border border-stone-100 bg-stone-50/50 px-4 py-3"
-                >
+                <ListRow key={t.name}>
                   <div>
-                    <p className="text-sm font-medium text-stone-900">
+                    <p className="text-sm font-medium text-foreground">
                       {t.name}
                     </p>
-                    <p className="text-xs capitalize text-stone-500">
-                      {t.role}
-                    </p>
+                    <p className="text-xs text-muted">{t.department}</p>
                   </div>
-                  <p className="text-lg font-semibold text-stone-900">
+                  <p className="text-lg font-semibold text-foreground">
                     {t.count}×
                   </p>
-                </div>
+                </ListRow>
               ))}
             </div>
           )}

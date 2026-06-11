@@ -13,6 +13,11 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      const { syncProfileAvatarFromAuth } = await import(
+        "@/lib/actions/profile"
+      );
+      await syncProfileAvatarFromAuth();
+
       const profile = await getProfile();
       const destination = profile
         ? ROLE_DASHBOARD_PATHS[profile.role]

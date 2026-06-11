@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types/database";
+import { avatarFromUserMetadata } from "@/lib/utils/avatar";
 
 export async function getProfile(): Promise<Profile | null> {
   const supabase = await createClient();
@@ -15,7 +16,21 @@ export async function getProfile(): Promise<Profile | null> {
     .eq("id", user.id)
     .single();
 
-  return data as Profile | null;
+  const profile = data as Profile | null;
+  if (!profile) return null;
+
+  if (!profile.avatar_url) {
+    const avatarUrl = avatarFromUserMetadata(user.user_metadata);
+    if (avatarUrl) {
+      await supabase
+        .from("profiles")
+        .update({ avatar_url: avatarUrl })
+        .eq("id", user.id);
+      return { ...profile, avatar_url: avatarUrl };
+    }
+  }
+
+  return profile;
 }
 
 export async function getProfileRole(

@@ -1,7 +1,10 @@
-export const WINGS = [
+export const DEPARTMENTS = [
   { value: "development" as const, label: "Development" },
   { value: "marketing" as const, label: "Marketing" },
 ] as const;
+
+/** @deprecated Use DEPARTMENTS — kept for DB field `wing` compatibility */
+export const WINGS = DEPARTMENTS;
 
 export const ROLES = [
   { value: "admin" as const, label: "Admin" },

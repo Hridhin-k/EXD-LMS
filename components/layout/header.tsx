@@ -1,8 +1,9 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
-import { Button } from "@/components/ui/button";
+import { roleLabel } from "@/lib/utils/format";
+import { useShell } from "./shell-context";
 
 interface HeaderProps {
   title: string;
@@ -10,22 +11,34 @@ interface HeaderProps {
 }
 
 export function Header({ title, description }: HeaderProps) {
-  const { signOut } = useAuth();
+  const { openSidebar } = useShell();
+  const { profile } = useAuth();
 
   return (
-    <header className="flex items-start justify-between border-b border-stone-100 bg-white px-8 py-6">
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
-          {title}
-        </h2>
-        {description && (
-          <p className="mt-1 text-sm text-stone-500">{description}</p>
-        )}
-      </div>
-      <Button variant="ghost" size="sm" onClick={signOut}>
-        <LogOut className="h-4 w-4" />
-        Sign out
-      </Button>
-    </header>
+    <>
+      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface-elevated/95 px-4 backdrop-blur-sm transition-premium lg:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={openSidebar}
+            className="rounded-lg p-2 text-muted hover:bg-surface-muted lg:hidden"
+            aria-label="Open navigation"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <h2 className="truncate text-base font-semibold tracking-tight text-foreground lg:text-lg">
+            {title}
+          </h2>
+        </div>
+        <span className="shrink-0 rounded bg-surface-muted px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {roleLabel(profile.role)}
+        </span>
+      </header>
+      {description && (
+        <div className="border-b border-border-subtle bg-background px-4 py-4 lg:px-6">
+          <p className="text-sm text-muted">{description}</p>
+        </div>
+      )}
+    </>
   );
 }

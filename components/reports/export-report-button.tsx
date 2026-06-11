@@ -4,15 +4,20 @@ import { useState, useTransition } from "react";
 import { Download } from "lucide-react";
 import { generateAttendanceReport } from "@/lib/actions/reports";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils/cn";
 
 interface ExportReportButtonProps {
   label?: string;
   variant?: "primary" | "secondary" | "ghost";
+  className?: string;
+  size?: "sm" | "md" | "lg";
 }
 
 export function ExportReportButton({
   label = "Export Report",
   variant = "secondary",
+  className,
+  size = "sm",
 }: ExportReportButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +42,14 @@ export function ExportReportButton({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Button variant={variant} size="sm" onClick={handleExport} disabled={isPending}>
+    <div className={cn("flex flex-col gap-2", className)}>
+      <Button
+        variant={variant}
+        size={size}
+        onClick={handleExport}
+        disabled={isPending}
+        className={cn(className?.includes("w-full") && "w-full")}
+      >
         <Download className="h-4 w-4" />
         {isPending ? "Generating…" : label}
       </Button>

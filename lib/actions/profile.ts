@@ -4,8 +4,34 @@ import { revalidatePath } from "next/cache";
 import { getProfile } from "@/lib/auth/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_DASHBOARD_PATHS } from "@/lib/constants";
+import { avatarFromUserMetadata } from "@/lib/utils/avatar";
 
-export async function updateProfile(input: { fullName: string }) {
+export interface UpdateProfileInput {
+  fullName: string;
+  mobileNumber?: string;
+  address?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+}
+
+export async function syncProfileAvatarFromAuth() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return;
+
+  const avatarUrl = avatarFromUserMetadata(user.user_metadata);
+  if (!avatarUrl) return;
+
+  await supabase
+    .from("profiles")
+    .update({ avatar_url: avatarUrl })
+    .eq("id", user.id);
+}
+
+export async function updateProfile(input: UpdateProfileInput) {
   const profile = await getProfile();
   if (!profile) return { error: "Not authenticated" };
 
@@ -17,7 +43,13 @@ export async function updateProfile(input: { fullName: string }) {
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: fullName })
+    .update({
+      full_name: fullName,
+      mobile_number: input.mobileNumber?.trim() || null,
+      address: input.address?.trim() || null,
+      emergency_contact_name: input.emergencyContactName?.trim() || null,
+      emergency_contact_phone: input.emergencyContactPhone?.trim() || null,
+    })
     .eq("id", profile.id);
 
   if (error) return { error: error.message };
@@ -25,6 +57,7 @@ export async function updateProfile(input: { fullName: string }) {
   const base = ROLE_DASHBOARD_PATHS[profile.role];
   revalidatePath(base);
   revalidatePath(`${base}/profile`);
+  revalidatePath("/admin/users");
 
   return { success: true };
 }

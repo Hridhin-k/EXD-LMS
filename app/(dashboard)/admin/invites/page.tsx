@@ -12,9 +12,9 @@ export default async function AdminInvitesPage() {
     <>
       <Header
         title="Invitations"
-        description="Invite team members by email with role and wing assignment"
+        description="Invite team members by email with role and department assignment"
       />
-      <div className="space-y-8 p-8">
+      <div className="space-y-8 p-6 lg:p-8">
         <InviteForm />
         <InvitationsTable invitations={invitations} />
       </div>

@@ -6,7 +6,7 @@ import type { Profile } from "@/lib/types/database";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardBody } from "@/components/ui/card";
-import { roleLabel, wingLabel } from "@/lib/utils/format";
+import { departmentLabel, roleLabel } from "@/lib/utils/format";
 
 interface ProfileFormProps {
   profile: Profile;
@@ -35,27 +35,32 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card title="Account Details" description="Read-only information from your invitation">
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+      <Card
+        title="Account Details"
+        description="Signed in with Google · details from your invitation"
+      >
+        <CardBody className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="text-xs text-stone-400">Email</p>
-            <p className="mt-1 text-sm font-medium text-stone-900">{profile.email}</p>
+            <p className="text-xs text-muted-foreground">Email</p>
+            <p className="mt-1 text-sm font-medium text-foreground">
+              {profile.email}
+            </p>
           </div>
           <div>
-            <p className="text-xs text-stone-400">Role</p>
-            <p className="mt-1 text-sm font-medium text-stone-900">
+            <p className="text-xs text-muted-foreground">Role</p>
+            <p className="mt-1 text-sm font-medium text-foreground">
               {roleLabel(profile.role)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-stone-400">Department</p>
-            <p className="mt-1 text-sm font-medium text-stone-900">
-              {wingLabel(profile.wing)}
+            <p className="text-xs text-muted-foreground">Department</p>
+            <p className="mt-1 text-sm font-medium text-foreground">
+              {departmentLabel(profile.wing)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-stone-400">Status</p>
-            <p className="mt-1 text-sm font-medium capitalize text-stone-900">
+            <p className="text-xs text-muted-foreground">Status</p>
+            <p className="mt-1 text-sm font-medium capitalize text-foreground">
               {profile.status}
             </p>
           </div>
@@ -73,12 +78,12 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               minLength={2}
             />
             {error && (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
                 {error}
               </p>
             )}
             {success && (
-              <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+              <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
                 Profile updated successfully.
               </p>
             )}

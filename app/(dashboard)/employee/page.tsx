@@ -1,13 +1,16 @@
 import { Header } from "@/components/layout/header";
+import { EmployeePageHero } from "@/components/employee/page-hero";
+import { PersonalHistoryTable } from "@/components/employee/personal-history-table";
 import { LeaveBalanceCards } from "@/components/leaves/leave-balance-cards";
-import { LeaveRequestList } from "@/components/leaves/leave-request-list";
-import { LateArrivalList } from "@/components/late/late-arrival-list";
+import { LeaveRequestForm } from "@/components/leaves/leave-request-form";
+import { LateArrivalForm } from "@/components/late/late-arrival-form";
 import {
   getLeaveBalance,
   getMyLateArrivals,
   getMyLeaveRequests,
 } from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
+import { departmentLabel } from "@/lib/utils/format";
 
 export default async function EmployeeDashboardPage() {
   const profile = await requireRole("employee", "intern");
@@ -18,21 +21,33 @@ export default async function EmployeeDashboardPage() {
     getMyLateArrivals(profile.id),
   ]);
 
+  const firstName = profile.full_name.split(" ")[0];
+
   return (
     <>
-      <Header
-        title="Overview"
-        description="Your leave balances and recent activity"
-      />
-      <div className="space-y-8 p-8">
-        {balance && <LeaveBalanceCards balance={balance} />}
-        <LeaveRequestList
-          requests={leaveRequests.slice(0, 5)}
-          title="Recent Leave Requests"
+      <Header title="Dashboard" />
+      <div className="space-y-8 p-6 lg:p-8">
+        <EmployeePageHero
+          firstName={firstName}
+          department={departmentLabel(profile.wing)}
         />
-        <LateArrivalList
-          arrivals={lateArrivals.slice(0, 5)}
-          title="Recent Late Arrivals"
+
+        {balance && <LeaveBalanceCards balance={balance} />}
+
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <LeaveRequestForm variant="panel" />
+          </div>
+          <div className="lg:col-span-4">
+            <LateArrivalForm variant="panel" />
+          </div>
+        </section>
+
+        <PersonalHistoryTable
+          leaveRequests={leaveRequests}
+          lateArrivals={lateArrivals}
+          limit={8}
+          showViewAll
         />
       </div>
     </>

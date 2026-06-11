@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Employee Dashboard | LMS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .micro-shadow {
+            box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05), 0px 4px 6px -1px rgba(0, 0, 0, 0.02);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#4f46e5",
+                        "secondary": "#575e70",
+                        "on-secondary-container": "#5c6274",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary-container": "#67f4b7",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f3f4f5",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "secondary-fixed": "#dce2f7",
+                        "secondary-container": "#d9dff5",
+                        "tertiary-container": "#006e4b",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "surface": "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed": "#002113",
+                        "on-primary-container": "#dad7ff",
+                        "primary-fixed": "#e2dfff",
+                        "inverse-surface": "#2e3132",
+                        "primary": "#3525cd",
+                        "surface-container-highest": "#e1e3e4",
+                        "background": "#f8f9fa",
+                        "on-surface": "#191c1d",
+                        "on-error": "#ffffff",
+                        "on-surface-variant": "#464555",
+                        "on-secondary-fixed": "#141b2b",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#c3c0ff",
+                        "surface-dim": "#d9dadb",
+                        "surface-bright": "#f8f9fa",
+                        "on-background": "#191c1d",
+                        "outline-variant": "#c7c4d8",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "outline": "#777587",
+                        "tertiary": "#005338",
+                        "error": "#ba1a1a",
+                        "surface-variant": "#e1e3e4",
+                        "on-secondary-fixed-variant": "#404758",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#000069",
+                        "surface-container-high": "#e7e8e9",
+                        "secondary-fixed-dim": "#c0c6db",
+                        "surface-container": "#edeeef",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "surface-tint": "#4d44e3",
+                        "tertiary-fixed": "#6ffbbe"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "container-margin": "32px",
+                        "xl": "48px",
+                        "xs": "4px",
+                        "gutter": "24px",
+                        "base": "4px",
+                        "md": "16px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "headline-sm": ["16px", {"lineHeight": "24px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+<!-- SideNavBar Anchor -->
+<aside class="fixed left-0 top-0 h-full flex flex-col py-lg px-md z-50 bg-surface-container-lowest border-r border-outline-variant w-64 shadow-sm">
+<div class="mb-xl px-sm">
+<span class="text-headline-md font-headline-md text-primary font-bold">LMS</span>
+</div>
+<nav class="flex-1 space-y-sm">
+<!-- Dashboard Active -->
+<a class="flex items-center gap-md px-md py-sm text-primary font-bold bg-primary-container/10 rounded-lg transition-all scale-95 duration-100" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-label-md font-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-secondary-fixed-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="text-label-md font-label-md">Leave Requests</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-secondary-fixed-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined">history_toggle_off</span>
+<span class="text-label-md font-label-md">Late Logs</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-secondary-fixed-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="text-label-md font-label-md">Team</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-secondary-fixed-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-md font-label-md">Settings</span>
+</a>
+</nav>
+<div class="mt-auto pt-lg border-t border-outline-variant space-y-sm">
+<div class="flex items-center gap-md px-md mb-lg">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold">AR</div>
+<div>
+<p class="text-label-md font-bold text-on-surface">Alex Rivers</p>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">HR Administrator</p>
+</div>
+</div>
+<a class="flex items-center gap-md px-md py-sm text-on-secondary-fixed-variant hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-label-md font-label-md">Help Center</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-error hover:bg-error-container/20 transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-label-md font-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="pl-64 flex flex-col min-h-screen">
+<!-- TopNavBar Anchor -->
+<header class="fixed top-0 left-64 right-0 z-40 bg-surface border-b border-outline-variant h-16 flex justify-between items-center px-lg">
+<div class="flex items-center bg-surface-container-low rounded-full px-md py-xs w-96">
+<span class="material-symbols-outlined text-on-surface-variant text-lg">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-full placeholder:text-on-surface-variant" placeholder="Search resources, employees..." type="text"/>
+</div>
+<div class="flex items-center gap-lg">
+<div class="flex items-center gap-sm">
+<span class="text-label-md font-label-md text-on-surface-variant bg-surface-container-high px-sm py-xs rounded">Employee</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low p-xs rounded-full transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low p-xs rounded-full transition-colors">help</button>
+</div>
+</div>
+</header>
+<div class="mt-16 p-lg flex flex-col gap-lg overflow-y-auto">
+<!-- Hero Greeting -->
+<section class="flex flex-col gap-xs">
+<h1 class="text-display-lg font-display-lg text-on-surface">Welcome back, Alex.</h1>
+<p class="text-body-lg text-on-surface-variant">Here’s a summary of your attendance and leave availability for this quarter.</p>
+</section>
+<!-- Bento Balance Overview -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<!-- Annual Leave -->
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl micro-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-md opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-primary text-6xl">beach_access</span>
+</div>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase mb-sm">Annual Leave</p>
+<div class="flex items-baseline gap-xs mb-md">
+<span class="text-display-lg font-display-lg text-primary">14.5</span>
+<span class="text-body-md text-on-surface-variant">Days Left</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-1.5">
+<div class="bg-primary h-1.5 rounded-full" style="width: 70%"></div>
+</div>
+</div>
+<!-- Sick Leave -->
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl micro-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-md opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-error text-6xl">medical_services</span>
+</div>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase mb-sm">Sick Leave</p>
+<div class="flex items-baseline gap-xs mb-md">
+<span class="text-display-lg font-display-lg text-error">08</span>
+<span class="text-body-md text-on-surface-variant">Days Left</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-1.5">
+<div class="bg-error h-1.5 rounded-full" style="width: 40%"></div>
+</div>
+</div>
+<!-- Casual Leave -->
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl micro-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-md opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-tertiary text-6xl">event_available</span>
+</div>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase mb-sm">Casual Leave</p>
+<div class="flex items-baseline gap-xs mb-md">
+<span class="text-display-lg font-display-lg text-tertiary">03</span>
+<span class="text-body-md text-on-surface-variant">Days Left</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-1.5">
+<div class="bg-tertiary h-1.5 rounded-full" style="width: 30%"></div>
+</div>
+</div>
+</section>
+<!-- Interactive Forms Section -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+<!-- Request Leave (Bespoke Calendar) -->
+<div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl micro-shadow overflow-hidden flex flex-col">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center bg-white">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Request Leave</h2>
+<div class="flex gap-sm">
+<button class="px-md py-sm bg-surface-container text-on-surface-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors">Save Draft</button>
+<button class="px-md py-sm bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Submit Request</button>
+</div>
+</div>
+<div class="p-lg grid grid-cols-1 md:grid-cols-2 gap-xl">
+<!-- Custom Date Picker Column -->
+<div class="flex flex-col gap-md">
+<div class="flex justify-between items-center mb-sm">
+<span class="text-label-md font-bold text-on-surface">Select Date Range</span>
+<div class="flex gap-xs">
+<button class="material-symbols-outlined text-on-surface-variant text-sm p-xs hover:bg-surface-container rounded transition-colors">chevron_left</button>
+<span class="text-label-md font-bold text-on-surface">October 2023</span>
+<button class="material-symbols-outlined text-on-surface-variant text-sm p-xs hover:bg-surface-container rounded transition-colors">chevron_right</button>
+</div>
+</div>
+<!-- Bespoke Calendar -->
+<div class="calendar-grid gap-xs">
+<!-- Day Names -->
+<div class="text-[10px] font-bold text-on-surface-variant/50 text-center uppercase py-xs">Mo</div>
+<div class="text-[10px] font-bold text-on-surface-variant/50 text-center uppercase py-xs">Tu</div>
+<div class="text-[10px] font-bold text-on-surface-variant/50 text-center uppercase py-xs">We</div>
+<div class="text-[10px] font-bold text-on-surface-variant/50 text-center uppercase py-xs">Th</div>
+<div class="text-[10px] font-bold text-on-surface-variant/50 text-center uppercase py-xs">Fr</div>
+<div class="text-[10px] font-bold text-on-surface-variant/50 text-center uppercase py-xs">Sa</div>
+<div class="text-[10px] font-bold text-on-surface-variant/50 text-center uppercase py-xs">Su</div>
+<!-- Empty/Inactive -->
+<div class="h-10"></div><div class="h-10"></div><div class="h-10"></div><div class="h-10"></div>
+<!-- Calendar Days -->
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">1</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">2</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">3</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary text-on-primary font-bold text-body-md">4</button>
+<button class="h-10 w-10 flex items-center justify-center bg-primary-container/10 text-primary-container text-body-md">5</button>
+<button class="h-10 w-10 flex items-center justify-center bg-primary-container/10 text-primary-container text-body-md">6</button>
+<button class="h-10 w-10 flex items-center justify-center bg-primary-container/10 text-primary-container text-body-md">7</button>
+<button class="h-10 w-10 flex items-center justify-center bg-primary-container/10 text-primary-container text-body-md">8</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary text-on-primary font-bold text-body-md">9</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">10</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">11</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">12</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">13</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">14</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">15</button>
+<button class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-surface-container text-body-md">16</button>
+</div>
+</div>
+<!-- Form Details -->
+<div class="flex flex-col gap-lg">
+<div class="space-y-sm">
+<label class="text-label-md font-bold text-on-surface-variant block">Leave Type</label>
+<div class="relative group">
+<div class="bg-surface-container border border-outline-variant rounded-lg px-md py-sm flex justify-between items-center cursor-pointer group-hover:border-primary transition-colors">
+<span class="text-body-md text-on-surface">Annual Leave</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</div>
+</div>
+</div>
+<div class="space-y-sm">
+<label class="text-label-md font-bold text-on-surface-variant block">Reason (Optional)</label>
+<textarea class="w-full bg-surface-container border-outline-variant border rounded-lg focus:ring-primary focus:border-primary p-md text-body-md resize-none" placeholder="Explain your request..." rows="3"></textarea>
+</div>
+<div class="p-md bg-tertiary-fixed/20 border border-tertiary/20 rounded-lg flex items-start gap-md">
+<span class="material-symbols-outlined text-tertiary-fixed-dim">info</span>
+<p class="text-label-md text-on-tertiary-fixed-variant">Selected range is 6 working days. Your balance after this will be 8.5 days.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Log Late Arrival (Bespoke Time Picker) -->
+<div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl micro-shadow overflow-hidden flex flex-col">
+<div class="p-lg border-b border-outline-variant bg-white">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Log Late Arrival</h2>
+</div>
+<div class="p-lg flex flex-col gap-lg flex-1">
+<p class="text-body-md text-on-surface-variant italic">Select expected clock-in time for today.</p>
+<!-- Bespoke Time Picker Widget -->
+<div class="flex justify-center items-center gap-md py-lg">
+<div class="flex flex-col items-center gap-sm">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary">expand_less</button>
+<div class="w-16 h-20 bg-surface-container border border-outline-variant rounded-xl flex items-center justify-center text-display-lg font-display-lg text-on-surface">09</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary">expand_more</button>
+</div>
+<span class="text-display-lg font-bold text-on-surface-variant">:</span>
+<div class="flex flex-col items-center gap-sm">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary">expand_less</button>
+<div class="w-16 h-20 bg-surface-container border border-outline-variant rounded-xl flex items-center justify-center text-display-lg font-display-lg text-on-surface">45</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary">expand_more</button>
+</div>
+<div class="flex flex-col gap-xs ml-sm">
+<button class="px-sm py-1 bg-primary text-on-primary rounded-md text-label-md font-bold">AM</button>
+<button class="px-sm py-1 bg-surface-container text-on-surface-variant rounded-md text-label-md">PM</button>
+</div>
+</div>
+<div class="space-y-sm">
+<label class="text-label-md font-bold text-on-surface-variant block">Reason Code</label>
+<div class="bg-surface-container border border-outline-variant rounded-lg px-md py-sm flex justify-between items-center cursor-pointer">
+<span class="text-body-md text-on-surface">Traffic/Commute</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<button class="w-full mt-auto py-sm bg-inverse-surface text-inverse-on-surface rounded-lg font-label-md text-label-md hover:bg-on-surface-variant transition-colors flex items-center justify-center gap-sm">
+<span class="material-symbols-outlined text-sm">alarm_add</span>
+                            Log Late Entry
+                        </button>
+</div>
+</div>
+</section>
+<!-- Personal History Table -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl micro-shadow overflow-hidden mb-xl">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center bg-white">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Personal History</h2>
+<div class="flex gap-md">
+<button class="flex items-center gap-xs text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-lg">filter_list</span> Filter
+                        </button>
+<button class="flex items-center gap-xs text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-lg">download</span> Export
+                        </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-lg py-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Type</th>
+<th class="px-lg py-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Duration / Time</th>
+<th class="px-lg py-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Reason</th>
+<th class="px-lg py-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Status</th>
+<th class="px-lg py-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">beach_access</span>
+<span class="text-body-md font-bold text-on-surface">Annual Leave</span>
+</div>
+</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant">Oct 4 - Oct 9 (6 Days)</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant italic">Family trip to coast</td>
+<td class="px-lg py-lg">
+<span class="px-md py-1 rounded-full text-label-md bg-secondary-container text-on-secondary-container font-bold">Pending</span>
+</td>
+<td class="px-lg py-lg text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-error">alarm_on</span>
+<span class="text-body-md font-bold text-on-surface">Late Arrival</span>
+</div>
+</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant">Sep 28, 09:15 AM</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant italic">Public transport delay</td>
+<td class="px-lg py-lg">
+<span class="px-md py-1 rounded-full text-label-md bg-tertiary-fixed/30 text-on-tertiary-fixed-variant font-bold">Approved</span>
+</td>
+<td class="px-lg py-lg text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-error">medical_services</span>
+<span class="text-body-md font-bold text-on-surface">Sick Leave</span>
+</div>
+</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant">Sep 15 (1 Day)</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant italic">Sudden flu symptoms</td>
+<td class="px-lg py-lg">
+<span class="px-md py-1 rounded-full text-label-md bg-tertiary-fixed/30 text-on-tertiary-fixed-variant font-bold">Approved</span>
+</td>
+<td class="px-lg py-lg text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">beach_access</span>
+<span class="text-body-md font-bold text-on-surface">Annual Leave</span>
+</div>
+</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant">Aug 20 - Aug 21 (2 Days)</td>
+<td class="px-lg py-lg text-body-md text-on-surface-variant italic">Personal errands</td>
+<td class="px-lg py-lg">
+<span class="px-md py-1 rounded-full text-label-md bg-error-container text-on-error-container font-bold">Rejected</span>
+</td>
+<td class="px-lg py-lg text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors">more_vert</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-lg bg-surface-container-low border-t border-outline-variant flex justify-center">
+<button class="text-label-md font-label-md text-primary font-bold hover:underline">View All Records</button>
+</div>
+</section>
+</div>
+</main>
+<!-- Visual Polish: Atmospheric Background subtle texture -->
+<div class="fixed inset-0 pointer-events-none opacity-[0.03] z-[-1]" style="background-image: radial-gradient(#4f46e5 1px, transparent 1px); background-size: 40px 40px;"></div>
+<script>
+        // Simple micro-interactions for the bespoke UI elements
+        document.querySelectorAll('.calendar-grid button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if(!this.classList.contains('bg-primary')) {
+                    // Logic to select would go here - visually toggle for demo
+                    this.classList.toggle('bg-primary-container/20');
+                }
+            });
+        });
+
+        // Time picker hover effect or animation could be added here
+        console.log("LMS Dashboard initialized.");
+    </script>
+</body></html>

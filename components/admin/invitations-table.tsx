@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { formatDateTime, roleLabel, wingLabel } from "@/lib/utils/format";
+import { departmentLabel, formatDateTime, roleLabel } from "@/lib/utils/format";
 
 interface InvitationsTableProps {
   invitations: Invitation[];
@@ -33,7 +33,7 @@ export function InvitationsTable({ invitations }: InvitationsTableProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-stone-100 text-xs font-medium uppercase tracking-wide text-stone-400">
+                <tr className="border-b border-border-subtle text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   <th className="px-6 py-3">Email</th>
                   <th className="px-6 py-3">Role</th>
                   <th className="px-6 py-3">Department</th>
@@ -42,19 +42,19 @@ export function InvitationsTable({ invitations }: InvitationsTableProps) {
                   <th className="px-6 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-border-subtle">
                 {invitations.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-stone-50/80">
-                    <td className="px-6 py-4 font-medium text-stone-900">
+                  <tr key={inv.id} className="transition-colors hover:bg-surface-muted/50">
+                    <td className="px-6 py-4 font-medium text-foreground">
                       {inv.email}
                     </td>
-                    <td className="px-6 py-4 text-stone-600">
+                    <td className="px-6 py-4 text-muted">
                       {roleLabel(inv.role)}
                     </td>
-                    <td className="px-6 py-4 text-stone-600">
-                      {inv.role === "admin" ? "—" : wingLabel(inv.wing)}
+                    <td className="px-6 py-4 text-muted">
+                      {inv.role === "admin" ? "—" : departmentLabel(inv.wing)}
                     </td>
-                    <td className="px-6 py-4 text-stone-500">
+                    <td className="px-6 py-4 text-muted-foreground">
                       {formatDateTime(inv.invited_at)}
                     </td>
                     <td className="px-6 py-4">

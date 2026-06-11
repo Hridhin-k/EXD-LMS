@@ -1,3 +1,12 @@
+export {
+  Dialog,
+  DialogTrigger,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "./dialog";
 export { Button } from "./button";
 export { Input } from "./input";
 export { Select, type SelectOption } from "./select";
@@ -8,3 +17,4 @@ export { Badge } from "./badge";
 export { Card, CardBody } from "./card";
 export { StatCard } from "./stat-card";
 export { EmptyState } from "./empty-state";
+export { ListRow } from "./list-row";

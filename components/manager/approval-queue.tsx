@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import {
-  formatDate,
-  leaveTypeLabel,
-  wingLabel,
-} from "@/lib/utils/format";
+import { departmentLabel, formatDate, leaveTypeLabel } from "@/lib/utils/format";
 
 type PendingRequest = LeaveRequest & {
   employee: Pick<Profile, "full_name" | "email" | "wing">;
@@ -46,7 +42,7 @@ export function ApprovalQueue({ requests }: ApprovalQueueProps) {
     return (
       <EmptyState
         title="No pending approvals"
-        description="All leave requests from your wing have been reviewed."
+        description="All leave requests from your department have been reviewed."
       />
     );
   }
@@ -63,10 +59,10 @@ export function ApprovalQueue({ requests }: ApprovalQueueProps) {
           <CardBody className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="font-semibold text-stone-900">
+                <p className="font-semibold text-foreground">
                   {req.employee.full_name}
                 </p>
-                <p className="text-xs text-stone-500">{req.employee.email}</p>
+                <p className="text-xs text-muted">{req.employee.email}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Badge>{leaveTypeLabel(req.leave_type)}</Badge>
@@ -75,25 +71,25 @@ export function ApprovalQueue({ requests }: ApprovalQueueProps) {
             </div>
             <div className="grid gap-3 text-sm sm:grid-cols-3">
               <div>
-                <p className="text-xs text-stone-400">Dates</p>
-                <p className="font-medium text-stone-800">
+                <p className="text-xs text-muted-foreground">Dates</p>
+                <p className="font-medium text-foreground">
                   {formatDate(req.start_date)} – {formatDate(req.end_date)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-stone-400">Working Days</p>
-                <p className="font-medium text-stone-800">{req.days_count}</p>
+                <p className="text-xs text-muted-foreground">Working Days</p>
+                <p className="font-medium text-foreground">{req.days_count}</p>
               </div>
               <div>
-                <p className="text-xs text-stone-400">Department</p>
-                <p className="font-medium text-stone-800">
-                  {wingLabel(req.employee.wing)}
+                <p className="text-xs text-muted-foreground">Department</p>
+                <p className="font-medium text-foreground">
+                  {departmentLabel(req.employee.wing)}
                 </p>
               </div>
             </div>
             <div>
-              <p className="text-xs text-stone-400">Reason</p>
-              <p className="mt-1 text-sm text-stone-700">{req.reason}</p>
+              <p className="text-xs text-muted-foreground">Reason</p>
+              <p className="mt-1 text-sm text-muted">{req.reason}</p>
             </div>
             <Textarea
               label="Review Comment (optional)"

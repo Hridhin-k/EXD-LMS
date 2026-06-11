@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { sendInvitation } from "@/lib/actions/invitations";
-import { ROLES, WINGS } from "@/lib/constants";
+import { DEPARTMENTS, ROLES } from "@/lib/constants";
 import type { CompanyWing, UserRole } from "@/lib/types/database";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ export function InviteForm() {
   const [isPending, startTransition] = useTransition();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<UserRole>("employee");
-  const [wing, setWing] = useState<CompanyWing>("development");
+  const [department, setDepartment] = useState<CompanyWing>("development");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -22,7 +22,7 @@ export function InviteForm() {
   function handleRoleChange(newRole: UserRole) {
     setRole(newRole);
     if (newRole === "admin") {
-      setWing("development");
+      setDepartment("development");
     }
   }
 
@@ -35,7 +35,7 @@ export function InviteForm() {
       const result = await sendInvitation({
         email,
         role,
-        wing: needsDepartment ? wing : null,
+        wing: needsDepartment ? department : null,
       });
       if (result.error) {
         setError(result.error);
@@ -44,7 +44,7 @@ export function InviteForm() {
       setSuccess(true);
       setEmail("");
       setRole("employee");
-      setWing("development");
+      setDepartment("development");
     });
   }
 
@@ -74,26 +74,28 @@ export function InviteForm() {
           {needsDepartment ? (
             <Select
               label="Department"
-              value={wing}
-              options={WINGS}
-              onChange={setWing}
+              value={department}
+              options={DEPARTMENTS}
+              onChange={setDepartment}
             />
           ) : (
             <div className="flex flex-col justify-end">
-              <p className="text-sm font-medium text-stone-700">Department</p>
-              <p className="mt-2 text-sm text-stone-500">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Department
+              </p>
+              <p className="mt-2 text-sm text-muted">
                 Admins are organization-wide (no department).
               </p>
             </div>
           )}
           {error && (
-            <p className="sm:col-span-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p className="sm:col-span-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
             </p>
           )}
           {success && (
-            <p className="sm:col-span-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              Invitation sent. They can now sign in with Google.
+            <p className="sm:col-span-2 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+              Invitation sent. They can sign in with Google.
             </p>
           )}
           <div className="sm:col-span-2">

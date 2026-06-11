@@ -11,7 +11,7 @@ export default async function AdminApprovalsPage() {
     <>
       <Header
         title="Leave Approvals"
-        description="Review pending leave requests across all wings"
+        description="Review pending leave requests across the organization"
       />
       <div className="p-8">
         <ApprovalQueue requests={pending} />

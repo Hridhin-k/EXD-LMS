@@ -11,7 +11,7 @@ export default async function ManagerApprovalsPage() {
     <>
       <Header
         title="Leave Approvals"
-        description="Review and action pending leave requests from your wing"
+        description="Review and action pending leave requests from your department"
       />
       <div className="p-8">
         <ApprovalQueue requests={pending} />

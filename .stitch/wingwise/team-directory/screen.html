@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Team Directory | LMS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed-dim": "#c3c0ff",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "secondary": "#575e70",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-error-container": "#93000a",
+                        "background": "#f8f9fa",
+                        "secondary-fixed-dim": "#c0c6db",
+                        "tertiary": "#005338",
+                        "inverse-surface": "#2e3132",
+                        "surface-variant": "#e1e3e4",
+                        "surface-tint": "#4d44e3",
+                        "primary-fixed": "#e2dfff",
+                        "primary": "#3525cd",
+                        "on-primary-container": "#dad7ff",
+                        "secondary-container": "#d9dff5",
+                        "on-surface-variant": "#464555",
+                        "on-secondary-container": "#5c6274",
+                        "inverse-primary": "#c3c0ff",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#d9dadb",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#e7e8e9",
+                        "secondary-fixed": "#dce2f7",
+                        "on-secondary-fixed-variant": "#404758",
+                        "tertiary-fixed": "#6ffbbe",
+                        "surface": "#f8f9fa",
+                        "surface-bright": "#f8f9fa",
+                        "primary-container": "#4f46e5",
+                        "tertiary-container": "#006e4b",
+                        "outline-variant": "#c7c4d8",
+                        "on-surface": "#191c1d",
+                        "inverse-on-surface": "#f0f1f2",
+                        "outline": "#777587",
+                        "on-secondary-fixed": "#141b2b",
+                        "surface-container": "#edeeef",
+                        "on-primary-fixed": "#000069",
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-background": "#191c1d",
+                        "surface-container-low": "#f3f4f5",
+                        "on-tertiary-fixed": "#002113",
+                        "on-tertiary-container": "#67f4b7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "12px",
+                        "xl": "16px",
+                        "full": "100px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "md": "16px",
+                        "base": "4px",
+                        "xl": "48px",
+                        "sm": "8px",
+                        "gutter": "24px",
+                        "lg": "24px",
+                        "container-margin": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-sm": ["16px", {"lineHeight": "24px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #ffffff;
+            color: #191c1d;
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .micro-shadow {
+            box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05), 0px 4px 6px -1px rgba(0, 0, 0, 0.02);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid #E5E7EB;
+        }
+        .active-dot {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="flex min-h-screen bg-background">
+<!-- SideNavBar (Left) -->
+<aside class="fixed left-0 top-0 h-full flex flex-col py-lg px-md gap-md shadow-sm bg-surface-container-low dark:bg-surface-container-lowest border-r border-outline-variant dark:border-outline w-64 z-[60] hidden md:flex">
+<div class="flex items-center gap-sm mb-xl px-sm">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">corporate_fare</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-black text-primary dark:text-primary-fixed-dim leading-none">LMS</h1>
+<p class="text-[10px] uppercase tracking-widest text-secondary mt-1">Executive Suite</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="flex items-center gap-md px-md py-sm text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container transition-all rounded-lg font-label-md text-label-md active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container transition-all rounded-lg font-label-md text-label-md active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">event_busy</span>
+                Leave Requests
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container transition-all rounded-lg font-label-md text-label-md active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">history_toggle_off</span>
+                Late Logs
+            </a>
+<a class="flex items-center gap-md px-md py-sm bg-secondary-container dark:bg-on-secondary-fixed-variant text-on-secondary-container dark:text-secondary-fixed rounded-lg font-bold font-label-md text-label-md active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+                Team
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container transition-all rounded-lg font-label-md text-label-md active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-md">
+<a class="flex items-center gap-md px-md py-sm text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container transition-all rounded-lg font-label-md text-label-md active:scale-95 duration-200" href="#">
+<span class="material-symbols-outlined">logout</span>
+                Logout
+            </a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<main class="flex-1 md:ml-64 flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-50 flex items-center justify-between px-lg h-16 w-full bg-surface dark:bg-surface-dim border-b border-outline-variant dark:border-outline shadow-sm">
+<div class="flex items-center gap-lg flex-1">
+<div class="md:hidden">
+<span class="material-symbols-outlined text-primary">menu</span>
+</div>
+<div class="relative w-full max-w-md hidden sm:block">
+<span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full pl-xl pr-md py-sm bg-surface-container-low border border-outline-variant rounded-full text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Quick search..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-secondary">notifications</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-secondary">help</span>
+</button>
+<div class="w-px h-6 bg-outline-variant mx-xs"></div>
+<div class="flex items-center gap-sm cursor-pointer active:opacity-80">
+<img alt="User profile" class="w-9 h-9 rounded-full object-cover border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuIEtReq4kEPsDGCRILzoWuvlNTL5DJAZ85ts_6a3I2d5RGhfZvVQrqQBAoQcp5rItXjYiCgmXEfUUWyuq4M12V-VFbD3JvUPxRZGh0jZyCCDMId807VOd_bmAL_7o6C-6_8me5a1JVFEruLHz3t9v7J7pcgQW79Ccv6DSVagzGaNveiU_9iUJlcGGntjO6Ngw0qwP2Z-sDfsm6S8LFFz-fEjf5m8_Fci4fZvVx49WhlX0dKomp8G76ZiTGHscuA-hNdoZxh7Lr3Ki"/>
+</div>
+</div>
+</header>
+<!-- Canvas Area -->
+<div class="p-lg md:p-xl space-y-lg">
+<!-- Page Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-8">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-surface">Team Directory</h2>
+<p class="text-body-lg text-secondary mt-1">Manage and connect with all personnel across LMS wings.</p>
+</div>
+<button class="bg-primary text-on-primary px-lg py-sm rounded-lg font-headline-sm flex items-center justify-center gap-sm micro-shadow hover:brightness-110 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[20px]">person_add</span>
+                    Invite Member
+                </button>
+</div>
+<!-- Search & Filters Container -->
+<div class="flex flex-col lg:flex-row gap-lg items-start lg:items-center justify-between mb-lg">
+<div class="flex flex-col md:flex-row gap-md w-full lg:w-auto">
+<div class="relative min-w-[320px]">
+<span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-xl pr-md py-md bg-white border border-outline-variant rounded-xl text-body-md focus:ring-2 focus:ring-primary/20 transition-all micro-shadow" placeholder="Search by name, role or email..." type="text"/>
+</div>
+<div class="flex gap-xs bg-surface-container-low p-xs rounded-xl border border-outline-variant">
+<button class="px-lg py-sm rounded-lg text-label-md font-bold bg-white text-primary micro-shadow">All Wings</button>
+<button class="px-lg py-sm rounded-lg text-label-md text-secondary hover:bg-white/50 transition-colors">Wing A</button>
+<button class="px-lg py-sm rounded-lg text-label-md text-secondary hover:bg-white/50 transition-colors">Wing B</button>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-label-md text-secondary uppercase tracking-widest font-bold">Sort By:</span>
+<select class="bg-transparent border-none text-body-md font-semibold text-on-surface focus:ring-0 cursor-pointer">
+<option>Newest First</option>
+<option>Role (Manager First)</option>
+<option>Name (A-Z)</option>
+</select>
+</div>
+</div>
+<!-- Member Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-lg">
+<!-- Card 1 (Manager, Wing A, Active) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="absolute top-4 right-4">
+<span class="flex h-3 w-3 relative">
+<span class="active-dot absolute inline-flex h-full w-full rounded-full bg-tertiary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary"></span>
+</span>
+</div>
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-primary-container p-1 group-hover:scale-105 transition-transform" data-alt="Professional studio portrait of a confident male manager in his 40s wearing a crisp white shirt and navy blazer. The background is a clean minimalist office with soft neutral lighting, creating a high-end corporate aesthetic. He has a warm yet authoritative expression, fitting the role of a senior leader in a modern LMS." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIDllpDDNHFjZESk6MxHNmOj-_nkVRvmguLqJlBYTUUXVitLTEVbWkBk7v_gmpiJQo5CZT-s3Nwgkgyk-2dNseiUxy9mAOoWMgMpK3M9I6o9JWfw0SsOIvZQDwd48aty-cA8sGQXiL-uZ4vWnVjBHSiSTcxRe8wPRrb-E-YS3Ir0MqBs2CMatvOG52yErcLGmkYbwnqu91zErYXeY9hlJOtKbXtJ-6fJNKmHbGhxfylY8EhJu0Y0iB_0Abn3ZlfpagtyZH6JOD2pXU"/>
+<div class="absolute bottom-0 right-0 bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING A
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">Alex Rivera</h3>
+<p class="text-label-md font-bold text-primary mb-xs">Operations Manager</p>
+<p class="text-body-md text-secondary mb-md">a.rivera@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+</div>
+<!-- Card 2 (Employee, Wing B, Active) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="absolute top-4 right-4">
+<span class="flex h-3 w-3 relative">
+<span class="active-dot absolute inline-flex h-full w-full rounded-full bg-tertiary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary"></span>
+</span>
+</div>
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-secondary-container p-1 group-hover:scale-105 transition-transform" data-alt="A portrait of a young professional woman with a bright, welcoming smile. She is wearing stylish business casual attire in a bright, modern workplace filled with natural light and minimalist decor. The image has a fresh, high-contrast look that aligns with a premium productivity software aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzQlT3ZY32iudTNwM2GDVHMjgjih0ZvULm1zkZ1vsNeAxCf_Mm2hdQenf98L4bVMQc1XYcGjkNikDkV7JqVbsxOAdwjXg_w0bpAUvjNHr5sofgNuJzZ07ODIC-tO_a31o8nMmYCjkxmxYzuLUKE4ajvaVTqp1MW8I4iGD3oShtEXWEO_TpxBxbNfNVb1kuHCpfMEYbOia_cQr1mcw9LSCRPzSiSaIeuHPWBT1Zs7Rsdu5xVo0sRiOsvj2CS_TE-u9QENHVMZ2FSBXd"/>
+<div class="absolute bottom-0 right-0 bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING B
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">Sarah Chen</h3>
+<p class="text-label-md font-bold text-secondary-fixed-dim mb-xs">UI Designer</p>
+<p class="text-body-md text-secondary mb-md">s.chen@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+</div>
+<!-- Card 3 (Employee, Wing A, Offline) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-outline-variant p-1 group-hover:scale-105 transition-transform grayscale hover:grayscale-0 transition-all duration-300" data-alt="Portrait of a male software engineer with glasses, looking approachable and intellectual. He's in a clean, brightly lit office space featuring architectural design elements and plants. The lighting is soft and consistent with a professional, minimal design language." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZDcgLaLBmZhQSh9C2pMoJtRN8NktciB4-QZSf9mJzTYAgOhme8EaYABAyOB4eFHrYYvHlFm4MbYLxAPuT6ZsZ15UxQqUW2EEheyWGgBhQhdwBTfqzWaUxAyuZYXCP36TiTJ9VKgMJvV7ppipidjCTI6qDsiQ220wyAAUkgop4US4cmg-b_jLFtrs6BEkmuM6q7FmAGynaNoiQn5HyKtqKvggOash3p76JJ8rOX5i57R29EbNSQgzLvocZdlrMioK233fk2vH9JOyr"/>
+<div class="absolute bottom-0 right-0 bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING A
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">Marcus Thorne</h3>
+<p class="text-label-md font-bold text-secondary-fixed-dim mb-xs">Senior Developer</p>
+<p class="text-body-md text-secondary mb-md">m.thorne@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+</div>
+</div>
+<!-- Card 4 (Manager, Wing B, Active) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="absolute top-4 right-4">
+<span class="flex h-3 w-3 relative">
+<span class="active-dot absolute inline-flex h-full w-full rounded-full bg-tertiary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary"></span>
+</span>
+</div>
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-primary-container p-1 group-hover:scale-105 transition-transform" data-alt="A portrait of a mature female executive with silver hair, dressed in a sharp tailored suit. The setting is a bright, high-floor executive office with panoramic windows, capturing the essence of corporate authority and professional success. The style is clean, modern, and high-key." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBQoBxu_RCdOVEUgkW6t-IIJy5XDgx20KyLWg2gtCqPXV_2TNh--yydzwEgl8YRjCVRz7N83NGdTri8vzvUT6qpSA06iDIyoSwIOIpXO-SRlaasJF_XeCyDlRD2k7wBIWhyzW5dKopOExd9EwaUOVpyJqGkoCT6OpwKDSllTFyF0FtcVCovirwqRmLHOG3eOmCnsj0bLM17pP0FfOTRLErIVxDcRUosvRmz9Yo1SM8D0ncUDqdWiWfp30EZPEn1xchPys7J0EQg7YS"/>
+<div class="absolute bottom-0 right-0 bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING B
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">Eleanor Vance</h3>
+<p class="text-label-md font-bold text-primary mb-xs">HR Director</p>
+<p class="text-body-md text-secondary mb-md">e.vance@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</button>
+</div>
+</div>
+<!-- Card 5 (Employee, Wing B, Active) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="absolute top-4 right-4">
+<span class="flex h-3 w-3 relative">
+<span class="active-dot absolute inline-flex h-full w-full rounded-full bg-tertiary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary"></span>
+</span>
+</div>
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-secondary-container p-1 group-hover:scale-105 transition-transform" data-alt="A candid-style portrait of a creative professional male in his 20s. He's wearing a modern, high-quality knit sweater in a minimalist creative studio. The lighting is soft and artistic, reflecting a modern corporate culture that values creativity and individual expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlrd9D8DQamSSKGAijITzVYeMHvnB8fuQEXilN22DcAIxTgTG__PxojanON2xe3UOxzNaEc1r5g4Jd0CChMgqf4NDazKktCwGmWvFA2x6D7nWlKSybeF4EGFWtfEQB3oMvxxAamzGH0VYcW_XkHZnPUzTxrrmS0r3rVzVMIcrNXoxVaL0V-i7_Fi2lndkcod1-8Tfl2EhMSXcVAcf0N9xa4QSWCmgq5oTEe6WoWmQq_9aSwTavAZbOykqqJAWAESjG9Iz_zQGgmU11"/>
+<div class="absolute bottom-0 right-0 bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING B
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">Jordan Smith</h3>
+<p class="text-label-md font-bold text-secondary-fixed-dim mb-xs">Content Strategist</p>
+<p class="text-body-md text-secondary mb-md">j.smith@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+</div>
+</div>
+<!-- Card 6 (Employee, Wing A, Offline) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-outline-variant p-1 group-hover:scale-105 transition-transform grayscale" data-alt="Close up portrait of a professional woman with an intelligent, focused look. She is in a minimalist space with white walls and soft daylight. The image should feel crisp, bright, and strictly professional, embodying the corporate modernism of a high-end HR tool." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeJ2-bJz7zMB03htT6INMRcuaxz69hNvtRV-JAI7rDAgizUku7ltjxEY6XgN4vLEfcwIGcusTEiDuYx6AhvqeX556OwBHSwzqSwFquNrSPVDJqvHwsXf7hFw-EVI4z63D2-wOQjg9CQTby5yJsF_wFiR7jl29trCTSuIXktwZhFXJu3E7q57wmb_uaA2jKusHJHB4_GtdIiCakEX_7HqiLAcsBpwNNh7rTHerLqFjAxlWvAICByUDJFM76nXHJ7WSAXg5yo96g6tbK"/>
+<div class="absolute bottom-0 right-0 bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING A
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">Linda Wu</h3>
+<p class="text-label-md font-bold text-secondary-fixed-dim mb-xs">Financial Analyst</p>
+<p class="text-body-md text-secondary mb-md">l.wu@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+</div>
+</div>
+<!-- Card 7 (Employee, Wing B, Active) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="absolute top-4 right-4">
+<span class="flex h-3 w-3 relative">
+<span class="active-dot absolute inline-flex h-full w-full rounded-full bg-tertiary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary"></span>
+</span>
+</div>
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-secondary-container p-1 group-hover:scale-105 transition-transform" data-alt="Full portrait of a tall, athletic male in his 30s wearing a modern charcoal suit. He is standing in a brightly lit glass-walled office corridor. The aesthetic is clean and high-fidelity, following a professional corporate standard with no harsh shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9a4lymrwTd2U3xDmLFecvgoCR8zxjFAYaHteqw4GYallB96i2s2HljWOLb79DqfoQ_zsgT86lBAkezxEx-5syfeYZd_8UGp27VFSgOayMD8gjpqR-MzXuZNjjiZY1Usrb4sK5oZJlAMUw9MqwkC7eC_NfJ5XPJQtkU7kgmbq7mo02VVqvTLSU46vk8YAsTTW-crTTONYeqUNvhnhs8ozd1cQq6A9nHeuUTbgrMb6J7JQ_BHO8NV_5EO0jTPX76P4HMSHpR7bwfXHA"/>
+<div class="absolute bottom-0 right-0 bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING B
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">David Miller</h3>
+<p class="text-label-md font-bold text-secondary-fixed-dim mb-xs">Marketing Lead</p>
+<p class="text-body-md text-secondary mb-md">d.miller@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+</div>
+</div>
+<!-- Card 8 (Employee, Wing A, Active) -->
+<div class="bg-white rounded-xl border border-outline-variant p-lg micro-shadow flex flex-col items-center text-center transition-all hover:border-primary/50 group relative overflow-hidden">
+<div class="absolute top-4 right-4">
+<span class="flex h-3 w-3 relative">
+<span class="active-dot absolute inline-flex h-full w-full rounded-full bg-tertiary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary"></span>
+</span>
+</div>
+<div class="relative mb-md">
+<img class="w-24 h-24 rounded-full object-cover border-2 border-primary-container p-1 group-hover:scale-105 transition-transform" data-alt="A portrait of a cheerful female professional in a modern, plant-filled coworking space. She is wearing a soft blue linen shirt. The image is bright, high-key, and emphasizes a healthy work-life balance within a corporate context, using a clean Apple-esque aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4nZ8k59P3jSaEf3v-DSrtfIQWRopS0MJmzwxk7iC9tpleJkMdq-0DMzV9s0IL4-KXUUX24FByLuUYVq26m8jGtS9dkUWaO4kReSm6g-obTK_P-_i95mJ4nDDEixGNY4no5V2bP1f2ZiHM6xKWazmi46lAhnhJX2sqV0m7jTD6pRTaK3RzXITJExT8-XmnnWg4MwMboqz4-qAVG60gZy_hRVUdEVXPt0Se61NpjiQ6XLFZZKAvDpIbwGEEJp_ozU-gwnDr8sInItuD"/>
+<div class="absolute bottom-0 right-0 bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full text-[10px] font-bold border border-white">
+                            WING A
+                        </div>
+</div>
+<h3 class="font-headline-sm text-on-surface">Maya Patel</h3>
+<p class="text-label-md font-bold text-secondary-fixed-dim mb-xs">Customer Success</p>
+<p class="text-body-md text-secondary mb-md">m.patel@lms.app</p>
+<div class="w-full pt-md border-t border-outline-variant flex justify-center gap-md">
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Pagination/Footer Actions -->
+<div class="flex items-center justify-between pt-xl">
+<p class="text-body-md text-secondary">Showing <span class="font-bold text-on-surface">8</span> of <span class="font-bold text-on-surface">124</span> employees</p>
+<div class="flex gap-sm">
+<button class="px-md py-sm border border-outline-variant rounded-lg text-secondary font-label-md hover:bg-surface-container-low transition-all">Previous</button>
+<button class="px-md py-sm border border-outline-variant bg-white rounded-lg text-primary font-bold font-label-md micro-shadow">1</button>
+<button class="px-md py-sm border border-transparent rounded-lg text-secondary font-label-md hover:bg-surface-container-low transition-all">2</button>
+<button class="px-md py-sm border border-transparent rounded-lg text-secondary font-label-md hover:bg-surface-container-low transition-all">3</button>
+<span class="px-sm self-center text-secondary">...</span>
+<button class="px-md py-sm border border-outline-variant rounded-lg text-secondary font-label-md hover:bg-surface-container-low transition-all">Next</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Mobile Bottom NavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant flex justify-around py-sm z-[60]">
+<button class="flex flex-col items-center gap-xs text-secondary">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-bold">Dash</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="text-[10px] font-bold">Team</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-secondary">
+<span class="material-symbols-outlined">event_busy</span>
+<span class="text-[10px] font-bold">Leave</span>
+</button>
+<button class="flex flex-col items-center gap-xs text-secondary">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-bold">Set</span>
+</button>
+</nav>
+<script>
+        // Simple search interactivity
+        const searchInput = document.querySelector('input[placeholder="Search by name, role or email..."]');
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.grid > div');
+            
+            cards.forEach(card => {
+                const name = card.querySelector('h3').textContent.toLowerCase();
+                const role = card.querySelector('p.text-label-md').textContent.toLowerCase();
+                if (name.includes(term) || role.includes(term)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Toggle Wing Active state
+        const wingButtons = document.querySelectorAll('.bg-surface-container-low button');
+        wingButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                wingButtons.forEach(b => {
+                    b.classList.remove('bg-white', 'text-primary', 'micro-shadow', 'font-bold');
+                    b.classList.add('text-secondary');
+                });
+                btn.classList.add('bg-white', 'text-primary', 'micro-shadow', 'font-bold');
+                btn.classList.remove('text-secondary');
+            });
+        });
+    </script>
+</body></html>

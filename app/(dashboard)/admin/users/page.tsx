@@ -1,20 +1,45 @@
+import { Suspense } from "react";
 import { Header } from "@/components/layout/header";
-import { UsersTable } from "@/components/admin/users-table";
-import { getAllProfiles } from "@/lib/data/queries";
+import { TeamDirectory } from "@/components/admin/team-directory";
+import {
+  getTeamProfilesCount,
+  searchTeamProfiles,
+} from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
+import { parseTeamDirectorySearchParams } from "@/lib/team-directory";
 
-export default async function AdminUsersPage() {
+interface AdminUsersPageProps {
+  searchParams: Promise<{
+    q?: string;
+    department?: string;
+    sort?: string;
+    manage?: string;
+  }>;
+}
+
+export default async function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
   const profile = await requireRole("admin");
-  const users = await getAllProfiles();
+  const raw = await searchParams;
+  const filters = parseTeamDirectorySearchParams(raw);
+
+  const [{ profiles, filteredCount }, totalCount] = await Promise.all([
+    searchTeamProfiles(filters),
+    getTeamProfilesCount(),
+  ]);
 
   return (
     <>
-      <Header
-        title="Users"
-        description="Manage roles, wings, and account status"
-      />
-      <div className="p-8">
-        <UsersTable users={users} currentUserId={profile.id} />
+      <Header title="Team" />
+      <div className="p-6 lg:p-8">
+        <Suspense fallback={null}>
+          <TeamDirectory
+            users={profiles}
+            totalCount={totalCount}
+            filteredCount={filteredCount}
+            filters={filters}
+            currentUserId={profile.id}
+          />
+        </Suspense>
       </div>
     </>
   );

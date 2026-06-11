@@ -39,7 +39,7 @@ function DepartmentCard({
           />
           <StatCard label="Late Arrivals" value={metrics.lateArrivals} />
         </div>
-        <p className="mt-4 text-xs text-stone-500">
+        <p className="mt-4 text-xs text-muted-foreground">
           {metrics.employees} employees · {metrics.interns} interns
         </p>
       </CardBody>
