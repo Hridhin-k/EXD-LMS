@@ -1,0 +1,51 @@
+import { format, parseISO } from "date-fns";
+import {
+  LEAVE_TYPES,
+  LATE_ARRIVAL_STATUSES,
+  REQUEST_STATUSES,
+  ROLES,
+  WINGS,
+} from "@/lib/constants";
+import type {
+  CompanyWing,
+  LateArrivalStatus,
+  LeaveType,
+  RequestStatus,
+  UserRole,
+} from "@/lib/types/database";
+
+export function formatDate(date: string) {
+  return format(parseISO(date), "MMM d, yyyy");
+}
+
+export function formatDateTime(date: string) {
+  return format(parseISO(date), "MMM d, yyyy · h:mm a");
+}
+
+export function formatTime(time: string) {
+  const [h, m] = time.split(":").map(Number);
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${m.toString().padStart(2, "0")} ${period}`;
+}
+
+export function wingLabel(wing: CompanyWing | null | undefined) {
+  if (!wing) return "Organization-wide";
+  return WINGS.find((w) => w.value === wing)?.label ?? wing;
+}
+
+export function roleLabel(role: UserRole) {
+  return ROLES.find((r) => r.value === role)?.label ?? role;
+}
+
+export function leaveTypeLabel(type: LeaveType) {
+  return LEAVE_TYPES.find((t) => t.value === type)?.label ?? type;
+}
+
+export function requestStatusLabel(status: RequestStatus) {
+  return REQUEST_STATUSES.find((s) => s.value === status)?.label ?? status;
+}
+
+export function lateStatusLabel(status: LateArrivalStatus) {
+  return LATE_ARRIVAL_STATUSES.find((s) => s.value === status)?.label ?? status;
+}
