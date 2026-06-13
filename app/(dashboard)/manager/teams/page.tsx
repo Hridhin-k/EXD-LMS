@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageShell } from "@/components/layout/page-shell";
+import { Header } from "@/components/layout/header";
 import { ManagerTeamsDirectory } from "@/components/manager/manager-teams-directory";
 import { getTeamsWithDetails } from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
@@ -13,20 +13,23 @@ export default async function ManagerTeamsPage() {
   );
 
   return (
-    <PageShell
-      title="Teams"
-      description="View and manage members on teams you oversee."
-    >
-      <Suspense fallback={null}>
-        <ManagerTeamsDirectory
-          teams={teams}
-          departmentLabel={
-            profile.department_id
-              ? departmentLabel(profile.department_id)
-              : "your department"
-          }
-        />
-      </Suspense>
-    </PageShell>
+    <>
+      <Header
+        title="Teams"
+        description="View and manage members on teams you oversee."
+      />
+      <div className="p-6 lg:p-8">
+        <Suspense fallback={null}>
+          <ManagerTeamsDirectory
+            teams={teams}
+            departmentLabel={
+              profile.department_id
+                ? departmentLabel(profile.department_id)
+                : "your department"
+            }
+          />
+        </Suspense>
+      </div>
+    </>
   );
 }

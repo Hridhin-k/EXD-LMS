@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageShell } from "@/components/layout/page-shell";
+import { Header } from "@/components/layout/header";
 import { TeamsDirectory } from "@/components/admin/teams-directory";
 import { getTeamsWithDetails } from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
@@ -9,13 +9,16 @@ export default async function AdminTeamsPage() {
   const teams = await getTeamsWithDetails();
 
   return (
-    <PageShell
-      title="Teams"
-      description="Organize departments into teams with managers, leads, and members."
-    >
-      <Suspense fallback={null}>
-        <TeamsDirectory teams={teams} />
-      </Suspense>
-    </PageShell>
+    <>
+      <Header
+        title="Teams"
+        description="Organize departments into teams with managers, leads, and members."
+      />
+      <div className="p-6 lg:p-8">
+        <Suspense fallback={null}>
+          <TeamsDirectory teams={teams} />
+        </Suspense>
+      </div>
+    </>
   );
 }

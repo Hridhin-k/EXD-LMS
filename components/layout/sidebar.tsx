@@ -32,28 +32,28 @@ interface NavItem {
 
 const EMPLOYEE_NAV: NavItem[] = [
   { href: "/employee", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/employee/leaves", label: "My leave", icon: CalendarDays },
-  { href: "/employee/late", label: "My attendance", icon: Clock },
+  { href: "/employee/leaves", label: "Leave Requests", icon: CalendarDays },
+  { href: "/employee/late", label: "Late Arrivals", icon: Clock },
   { href: "/employee/profile", label: "Account", icon: User },
 ];
 
 const MANAGER_NAV: NavItem[] = [
   { href: "/manager", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/manager/leaves", label: "My leave", icon: CalendarDays },
-  { href: "/manager/attendance", label: "My attendance", icon: Clock },
+  { href: "/manager/leaves", label: "Leave Requests", icon: CalendarDays },
+  { href: "/manager/attendance", label: "Late Arrivals", icon: Clock },
   { href: "/manager/approvals", label: "Approvals", icon: ClipboardCheck },
   { href: "/manager/teams", label: "Teams", icon: Network },
-  { href: "/manager/late", label: "Late monitoring", icon: Activity },
+  { href: "/manager/late", label: "Late Monitoring", icon: Activity },
   { href: "/manager/profile", label: "Account", icon: User },
 ];
 
 const TEAM_LEAD_NAV: NavItem[] = [
   { href: "/team-lead", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/team-lead/leaves", label: "My leave", icon: CalendarDays },
-  { href: "/team-lead/attendance", label: "My attendance", icon: Clock },
-  { href: "/team-lead/team", label: "Team members", icon: Users },
+  { href: "/team-lead/leaves", label: "Leave Requests", icon: CalendarDays },
+  { href: "/team-lead/attendance", label: "Late Arrivals", icon: Clock },
+  { href: "/team-lead/team", label: "Team Members", icon: Users },
   { href: "/team-lead/approvals", label: "Approvals", icon: ClipboardCheck },
-  { href: "/team-lead/late", label: "Late monitoring", icon: Activity },
+  { href: "/team-lead/late", label: "Late Monitoring", icon: Activity },
   { href: "/team-lead/profile", label: "Account", icon: User },
 ];
 
@@ -65,7 +65,7 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   admin: [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck },
-    { href: "/admin/late", label: "Late monitoring", icon: Activity },
+    { href: "/admin/late", label: "Late Monitoring", icon: Activity },
     { href: "/admin/invites", label: "Invitations", icon: Mail },
     { href: "/admin/users", label: "Members", icon: Users },
     { href: "/admin/teams", label: "Teams", icon: Network },

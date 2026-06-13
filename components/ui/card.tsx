@@ -49,7 +49,6 @@ interface CardProps {
   className?: string;
   title?: string;
   description?: string;
-  headerAction?: React.ReactNode;
   tint?: SurfaceTint;
 }
 
@@ -58,7 +57,6 @@ export function Card({
   className,
   title,
   description,
-  headerAction,
   tint = "none",
 }: CardProps) {
   return (
@@ -71,22 +69,19 @@ export function Card({
         className
       )}
     >
-      {(title || description || headerAction) && (
+      {(title || description) && (
         <div
           className={cn(
-            "flex items-center justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:px-6",
+            "border-b border-border-subtle px-5 py-4 sm:px-6",
             tintHeader[tint]
           )}
         >
-          <div>
-            {title && (
-              <h3 className="text-base font-semibold text-foreground">{title}</h3>
-            )}
-            {description && (
-              <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
-            )}
-          </div>
-          {headerAction}
+          {title && (
+            <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          )}
+          {description && (
+            <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+          )}
         </div>
       )}
       {children}

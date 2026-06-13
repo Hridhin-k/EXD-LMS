@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageShell } from "@/components/layout/page-shell";
+import { Header } from "@/components/layout/header";
 import { TeamDirectory } from "@/components/admin/team-directory";
 import {
   getTeamProfilesCount,
@@ -30,20 +30,23 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
   ]);
 
   return (
-    <PageShell
-      title="Members"
-      description="Manage and connect with personnel across your organization."
-    >
-      <Suspense fallback={null}>
-        <TeamDirectory
-          users={profiles}
-          teams={teams}
-          totalCount={totalCount}
-          filteredCount={filteredCount}
-          filters={filters}
-          currentUserId={profile.id}
-        />
-      </Suspense>
-    </PageShell>
+    <>
+      <Header
+        title="Members"
+        description="Manage and connect with personnel across your organization."
+      />
+      <div className="p-6 lg:p-8">
+        <Suspense fallback={null}>
+          <TeamDirectory
+            users={profiles}
+            teams={teams}
+            totalCount={totalCount}
+            filteredCount={filteredCount}
+            filters={filters}
+            currentUserId={profile.id}
+          />
+        </Suspense>
+      </div>
+    </>
   );
 }

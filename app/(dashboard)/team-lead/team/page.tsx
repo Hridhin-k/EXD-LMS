@@ -1,4 +1,4 @@
-import { PageShell } from "@/components/layout/page-shell";
+import { Header } from "@/components/layout/header";
 import { TeamRoster } from "@/components/team-lead/team-roster";
 import { getTeamById, getTeamRoster } from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
@@ -9,15 +9,18 @@ export default async function TeamLeadTeamPage() {
 
   if (!profile.team_id) {
     return (
-      <PageShell
-        title="Team Members"
-        description="Employees and interns on your team."
-      >
-        <EmptyState
-          title="No team assigned"
-          description="Contact your manager or admin to be assigned to a team."
+      <>
+        <Header
+          title="Team Members"
+          description="Employees and interns on your team"
         />
-      </PageShell>
+        <div className="p-8">
+          <EmptyState
+            title="No team assigned"
+            description="Contact your manager or admin to be assigned to a team."
+          />
+        </div>
+      </>
     );
   }
 
@@ -28,21 +31,27 @@ export default async function TeamLeadTeamPage() {
 
   if (!team) {
     return (
-      <PageShell title="Team Members">
-        <EmptyState
-          title="Team not found"
-          description="Your assigned team could not be loaded."
-        />
-      </PageShell>
+      <>
+        <Header title="Team Members" />
+        <div className="p-8">
+          <EmptyState
+            title="Team not found"
+            description="Your assigned team could not be loaded."
+          />
+        </div>
+      </>
     );
   }
 
   return (
-    <PageShell
-      title="Team Members"
-      description="Employees and interns on your team."
-    >
-      <TeamRoster team={team} members={members} />
-    </PageShell>
+    <>
+      <Header
+        title="Team Members"
+        description="Employees and interns on your team"
+      />
+      <div className="p-8">
+        <TeamRoster team={team} members={members} />
+      </div>
+    </>
   );
 }

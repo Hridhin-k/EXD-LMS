@@ -29,7 +29,7 @@ function SkeletonCard({ className }: { className?: string }) {
 
 function DashboardLoadingSkeleton() {
   return (
-    <div className="animate-fade-in space-y-6 p-6 lg:p-8">
+    <div className="animate-fade-in space-y-8 p-6 lg:p-8">
       <div className="space-y-2">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-96 max-w-full" />

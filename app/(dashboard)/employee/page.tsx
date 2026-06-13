@@ -1,6 +1,9 @@
-import { PageShell } from "@/components/layout/page-shell";
+import { Header } from "@/components/layout/header";
+import { EmployeePageHero } from "@/components/employee/page-hero";
 import { PersonalHistoryTable } from "@/components/employee/personal-history-table";
-import { PersonalSelfServiceSection } from "@/components/staff/personal-self-service-section";
+import { LeaveBalanceCards } from "@/components/leaves/leave-balance-cards";
+import { LeaveRequestForm } from "@/components/leaves/leave-request-form";
+import { LateArrivalForm } from "@/components/late/late-arrival-form";
 import {
   getLeaveBalance,
   getMyLateArrivals,
@@ -18,21 +21,35 @@ export default async function EmployeeDashboardPage() {
     getMyLateArrivals(profile.id),
   ]);
 
-  const department = departmentLabel(profile.department_id);
+  const firstName = profile.full_name.split(" ")[0];
 
   return (
-    <PageShell
-      title="Dashboard"
-      description={`Submit leave and log late arrivals for ${department}.`}
-    >
-      <PersonalSelfServiceSection balance={balance} />
+    <>
+      <Header title="Dashboard" />
+      <div className="space-y-8 p-6 lg:p-8">
+        <EmployeePageHero
+          firstName={firstName}
+          department={departmentLabel(profile.department_id)}
+        />
 
-      <PersonalHistoryTable
-        leaveRequests={leaveRequests}
-        lateArrivals={lateArrivals}
-        limit={8}
-        showViewAll
-      />
-    </PageShell>
+        {balance && <LeaveBalanceCards balance={balance} />}
+
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <LeaveRequestForm variant="panel" balance={balance} />
+          </div>
+          <div className="lg:col-span-4">
+            <LateArrivalForm variant="panel" />
+          </div>
+        </section>
+
+        <PersonalHistoryTable
+          leaveRequests={leaveRequests}
+          lateArrivals={lateArrivals}
+          limit={8}
+          showViewAll
+        />
+      </div>
+    </>
   );
 }

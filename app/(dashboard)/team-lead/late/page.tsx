@@ -1,4 +1,4 @@
-import { PageShell } from "@/components/layout/page-shell";
+import { Header } from "@/components/layout/header";
 import { LateMonitoring } from "@/components/manager/late-monitoring";
 import { MarkLateForMember } from "@/components/manager/mark-late-for-member";
 import {
@@ -21,12 +21,15 @@ export default async function TeamLeadLatePage() {
   const arrivals = filterLateArrivalsByMemberIds(allArrivals, memberIds);
 
   return (
-    <PageShell
-      title="Late Monitoring"
-      description="Track late arrival trends across your team."
-    >
-      <MarkLateForMember members={manageableMembers} />
-      <LateMonitoring arrivals={arrivals} scope="team" />
-    </PageShell>
+    <>
+      <Header
+        title="Late Monitoring"
+        description="Track late arrival trends across your team"
+      />
+      <div className="space-y-8 p-8">
+        <MarkLateForMember members={manageableMembers} />
+        <LateMonitoring arrivals={arrivals} scope="team" />
+      </div>
+    </>
   );
 }

@@ -8,10 +8,9 @@ import { useShell } from "./shell-context";
 interface HeaderProps {
   title: string;
   description?: string;
-  actions?: React.ReactNode;
 }
 
-export function Header({ title, description, actions }: HeaderProps) {
+export function Header({ title, description }: HeaderProps) {
   const { openSidebar } = useShell();
   const { profile } = useAuth();
 
@@ -36,16 +35,10 @@ export function Header({ title, description, actions }: HeaderProps) {
         </span>
       </header>
       {description && (
-        <div className="flex flex-col gap-3 border-b border-border-subtle bg-background/80 px-4 py-3 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between lg:px-8">
+        <div className="border-b border-border-subtle bg-background/80 px-4 py-3 backdrop-blur-sm lg:px-8">
           <p className="text-sm text-muted">{description}</p>
-          {actions ? <div className="shrink-0">{actions}</div> : null}
         </div>
       )}
-      {!description && actions ? (
-        <div className="flex justify-end border-b border-border-subtle bg-background/80 px-4 py-3 backdrop-blur-sm lg:px-8">
-          <div className="shrink-0">{actions}</div>
-        </div>
-      ) : null}
     </>
   );
 }
