@@ -39,33 +39,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      departments: {
+        Row: {
+          created_at: string
+          id: Database["public"]["Enums"]["department"]
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id: Database["public"]["Enums"]["department"]
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: Database["public"]["Enums"]["department"]
+          name?: string
+        }
+        Relationships: []
+      }
       invitations: {
         Row: {
           accepted_at: string | null
+          department_id: Database["public"]["Enums"]["department"] | null
           email: string
           id: string
           invited_at: string
           invited_by: string | null
           role: Database["public"]["Enums"]["user_role"]
-          wing: Database["public"]["Enums"]["company_wing"] | null
+          team_id: string | null
         }
         Insert: {
           accepted_at?: string | null
+          department_id?: Database["public"]["Enums"]["department"] | null
           email: string
           id?: string
           invited_at?: string
           invited_by?: string | null
           role?: Database["public"]["Enums"]["user_role"]
-          wing?: Database["public"]["Enums"]["company_wing"] | null
+          team_id?: string | null
         }
         Update: {
           accepted_at?: string | null
+          department_id?: Database["public"]["Enums"]["department"] | null
           email?: string
           id?: string
           invited_at?: string
           invited_by?: string | null
           role?: Database["public"]["Enums"]["user_role"]
-          wing?: Database["public"]["Enums"]["company_wing"] | null
+          team_id?: string | null
         }
         Relationships: [
           {
@@ -73,6 +94,13 @@ export type Database = {
             columns: ["invited_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitations_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
         ]
@@ -84,7 +112,9 @@ export type Database = {
           date: string
           employee_id: string
           id: string
+          logged_by: string
           reason: string
+          source: Database["public"]["Enums"]["late_log_source"]
           status: Database["public"]["Enums"]["late_arrival_status"]
           updated_at: string
         }
@@ -94,7 +124,9 @@ export type Database = {
           date: string
           employee_id: string
           id?: string
+          logged_by: string
           reason: string
+          source?: Database["public"]["Enums"]["late_log_source"]
           status?: Database["public"]["Enums"]["late_arrival_status"]
           updated_at?: string
         }
@@ -104,7 +136,9 @@ export type Database = {
           date?: string
           employee_id?: string
           id?: string
+          logged_by?: string
           reason?: string
+          source?: Database["public"]["Enums"]["late_log_source"]
           status?: Database["public"]["Enums"]["late_arrival_status"]
           updated_at?: string
         }
@@ -112,6 +146,13 @@ export type Database = {
           {
             foreignKeyName: "late_arrivals_employee_id_fkey"
             columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "late_arrivals_logged_by_fkey"
+            columns: ["logged_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -224,6 +265,7 @@ export type Database = {
           address: string | null
           avatar_url: string | null
           created_at: string
+          department_id: Database["public"]["Enums"]["department"] | null
           email: string
           emergency_contact_name: string | null
           emergency_contact_phone: string | null
@@ -232,13 +274,14 @@ export type Database = {
           mobile_number: string | null
           role: Database["public"]["Enums"]["user_role"]
           status: Database["public"]["Enums"]["profile_status"]
+          team_id: string | null
           updated_at: string
-          wing: Database["public"]["Enums"]["company_wing"] | null
         }
         Insert: {
           address?: string | null
           avatar_url?: string | null
           created_at?: string
+          department_id?: Database["public"]["Enums"]["department"] | null
           email: string
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
@@ -247,13 +290,14 @@ export type Database = {
           mobile_number?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           status?: Database["public"]["Enums"]["profile_status"]
+          team_id?: string | null
           updated_at?: string
-          wing?: Database["public"]["Enums"]["company_wing"] | null
         }
         Update: {
           address?: string | null
           avatar_url?: string | null
           created_at?: string
+          department_id?: Database["public"]["Enums"]["department"] | null
           email?: string
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
@@ -262,42 +306,157 @@ export type Database = {
           mobile_number?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           status?: Database["public"]["Enums"]["profile_status"]
+          team_id?: string | null
           updated_at?: string
-          wing?: Database["public"]["Enums"]["company_wing"] | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          created_by: string
+          department_id: Database["public"]["Enums"]["department"]
+          id: string
+          manager_id: string | null
+          name: string
+          team_lead_id: string | null
+          team_type: Database["public"]["Enums"]["team_type"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          department_id: Database["public"]["Enums"]["department"]
+          id?: string
+          manager_id?: string | null
+          name: string
+          team_lead_id?: string | null
+          team_type?: Database["public"]["Enums"]["team_type"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          department_id?: Database["public"]["Enums"]["department"]
+          id?: string
+          manager_id?: string | null
+          name?: string
+          team_lead_id?: string | null
+          team_type?: Database["public"]["Enums"]["team_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teams_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teams_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teams_team_lead_id_fkey"
+            columns: ["team_lead_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      can_log_late_for: {
+        Args: { actor_id: string; subject_id: string }
+        Returns: boolean
+      }
+      can_manage_member: {
+        Args: { actor_id: string; target_id: string }
+        Returns: boolean
+      }
+      can_review_leave: {
+        Args: { applicant_id: string; reviewer_id: string }
+        Returns: boolean
+      }
       count_working_days: {
         Args: { p_end: string; p_start: string }
         Returns: number
       }
-      employee_in_my_wing: {
-        Args: { target_employee_id: string }
-        Returns: boolean
+      get_my_department: {
+        Args: never
+        Returns: Database["public"]["Enums"]["department"]
       }
       get_my_role: {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
       }
-      get_my_wing: {
-        Args: never
-        Returns: Database["public"]["Enums"]["company_wing"]
+      get_my_team_id: { Args: never; Returns: string }
+      in_management_scope: {
+        Args: { actor_id: string; target_id: string }
+        Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      is_manager: { Args: never; Returns: boolean }
       is_manager_or_admin: { Args: never; Returns: boolean }
+      is_reviewer_role: { Args: never; Returns: boolean }
+      is_team_lead: { Args: never; Returns: boolean }
+      manager_assign_to_team: {
+        Args: { p_profile_id: string; p_team_id: string }
+        Returns: undefined
+      }
+      manager_move_member: {
+        Args: { p_profile_id: string; p_to_team_id: string }
+        Returns: undefined
+      }
+      manager_owns_team: { Args: { p_team_id: string }; Returns: boolean }
+      manager_set_team_lead: {
+        Args: { p_profile_id: string | null; p_team_id: string }
+        Returns: undefined
+      }
+      role_rank: {
+        Args: { r: Database["public"]["Enums"]["user_role"] }
+        Returns: number
+      }
     }
     Enums: {
-      company_wing: "development" | "marketing"
+      department: "explaineddigital" | "the_better_agency"
       late_arrival_status: "reported" | "acknowledged"
+      late_log_source: "self" | "superior"
       leave_type: "casual" | "sick" | "annual"
       profile_status: "active" | "inactive" | "suspended"
       request_status: "pending" | "approved" | "rejected"
-      user_role: "admin" | "manager" | "employee" | "intern"
+      team_type:
+        | "developers"
+        | "ui_ux_designers"
+        | "testers"
+        | "team_designers"
+        | "digital_marketing"
+        | "content_writers"
+        | "other"
+      user_role: "admin" | "manager" | "employee" | "intern" | "team_lead"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -428,12 +587,22 @@ export const Constants = {
   },
   public: {
     Enums: {
-      company_wing: ["development", "marketing"],
+      department: ["explaineddigital", "the_better_agency"],
       late_arrival_status: ["reported", "acknowledged"],
+      late_log_source: ["self", "superior"],
       leave_type: ["casual", "sick", "annual"],
       profile_status: ["active", "inactive", "suspended"],
       request_status: ["pending", "approved", "rejected"],
-      user_role: ["admin", "manager", "employee", "intern"],
+      team_type: [
+        "developers",
+        "ui_ux_designers",
+        "testers",
+        "team_designers",
+        "digital_marketing",
+        "content_writers",
+        "other",
+      ],
+      user_role: ["admin", "manager", "employee", "intern", "team_lead"],
     },
   },
 } as const

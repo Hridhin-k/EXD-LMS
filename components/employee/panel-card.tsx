@@ -1,32 +1,36 @@
+import { Card, CardBody, type SurfaceTint } from "@/components/ui/card";
 import { cn } from "@/lib/utils/cn";
 
 interface PanelCardProps {
   title: string;
+  description?: string;
   headerAction?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
+  tint?: SurfaceTint;
 }
 
 export function PanelCard({
   title,
+  description,
   headerAction,
   children,
   className,
   bodyClassName,
+  tint = "none",
 }: PanelCardProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated micro-shadow transition-premium",
-        className
-      )}
+    <Card
+      title={title}
+      description={description}
+      headerAction={headerAction}
+      tint={tint}
+      className={cn("flex flex-col", className)}
     >
-      <div className="flex items-center justify-between gap-4 border-b border-border bg-surface-elevated px-5 py-4">
-        <h2 className="text-base font-semibold text-foreground">{title}</h2>
-        {headerAction}
-      </div>
-      <div className={cn("flex flex-1 flex-col p-5", bodyClassName)}>{children}</div>
-    </div>
+      <CardBody className={cn("flex flex-1 flex-col", bodyClassName)}>
+        {children}
+      </CardBody>
+    </Card>
   );
 }

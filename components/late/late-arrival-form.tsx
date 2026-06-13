@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlarmClock } from "lucide-react";
 import { createLateArrival } from "@/lib/actions/late-arrivals";
+import { toast } from "@/lib/utils/toast";
 import { OFFICE_START_TIME } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { TimePicker } from "@/components/ui/time-picker";
@@ -25,12 +26,10 @@ export function LateArrivalForm({
   const [arrivalTime, setArrivalTime] = useState("09:30");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setSuccess(false);
 
     startTransition(async () => {
       const result = await createLateArrival({
@@ -44,7 +43,7 @@ export function LateArrivalForm({
         return;
       }
 
-      setSuccess(true);
+      toast.success("Late arrival logged");
       setReason("");
       router.refresh();
       onSuccess?.();
@@ -78,11 +77,6 @@ export function LateArrivalForm({
       {error && (
         <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
       )}
-      {success && (
-        <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          Late arrival logged successfully.
-        </p>
-      )}
       <Button
         type="submit"
         disabled={isPending}
@@ -111,7 +105,7 @@ export function LateArrivalForm({
 
   if (variant === "panel") {
     return (
-      <PanelCard title="Log Late Arrival" className="h-full">
+      <PanelCard title="Log Late Arrival" tint="warning" className="h-full">
         <form id={formId} onSubmit={handleSubmit} className="flex flex-1 flex-col gap-5">
           {formFields}
         </form>
@@ -123,6 +117,7 @@ export function LateArrivalForm({
     <Card
       title="Report Late Arrival"
       description="Log today's late arrival with your actual check-in time"
+      tint="warning"
     >
       <CardBody>
         <form onSubmit={handleSubmit} className="space-y-5">

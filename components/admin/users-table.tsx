@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { updateUser } from "@/lib/actions/users";
 import { DEPARTMENTS, ROLES } from "@/lib/constants";
-import type { CompanyWing, Profile, ProfileStatus, UserRole } from "@/lib/types/database";
+import type { Department, Profile, ProfileStatus, UserRole } from "@/lib/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
 import { Card, CardBody } from "@/components/ui/card";
@@ -30,9 +30,9 @@ export function UsersTable({ users, currentUserId }: UsersTableProps) {
     });
   }
 
-  function handleDepartment(userId: string, wing: CompanyWing) {
+  function handleDepartment(userId: string, departmentId: Department) {
     startTransition(async () => {
-      await updateUser({ userId, wing });
+      await updateUser({ userId, departmentId });
     });
   }
 
@@ -88,13 +88,13 @@ export function UsersTable({ users, currentUserId }: UsersTableProps) {
                         <span className="text-muted-foreground">—</span>
                       ) : user.id === currentUserId ? (
                         <span className="text-muted">
-                          {departmentLabel(user.wing)}
+                          {departmentLabel(user.department_id)}
                         </span>
                       ) : (
                         <Select
-                          value={user.wing ?? "development"}
+                          value={user.department_id ?? "explaineddigital"}
                           options={DEPARTMENTS}
-                          onChange={(v: CompanyWing) =>
+                          onChange={(v: Department) =>
                             handleDepartment(user.id, v)
                           }
                           disabled={isPending}

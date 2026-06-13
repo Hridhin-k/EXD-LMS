@@ -6,7 +6,10 @@ const valueColors = {
   casual: "text-tertiary",
   sick: "text-error",
   annual: "text-accent-container",
-  warning: "text-amber-600",
+  warning: "text-warning",
+  success: "text-tertiary",
+  info: "text-info",
+  rose: "text-error",
 } as const;
 
 const barColors = {
@@ -14,7 +17,10 @@ const barColors = {
   casual: "bg-tertiary",
   sick: "bg-error",
   annual: "bg-accent-container",
-  warning: "bg-amber-500",
+  warning: "bg-warning",
+  success: "bg-tertiary",
+  info: "bg-info",
+  rose: "bg-error",
 } as const;
 
 const iconColors = {
@@ -22,16 +28,32 @@ const iconColors = {
   casual: "text-tertiary",
   sick: "text-error",
   annual: "text-accent-container",
-  warning: "text-amber-500",
+  warning: "text-warning",
+  success: "text-tertiary",
+  info: "text-info",
+  rose: "text-error",
+} as const;
+
+const surfaceTints = {
+  default: "surface-tint-accent border-accent-container/12",
+  casual: "surface-tint-success border-success/12",
+  sick: "surface-tint-rose border-error/10",
+  annual: "surface-tint-info border-info/12",
+  warning: "surface-tint-warning border-warning/12",
+  success: "surface-tint-success border-success/12",
+  info: "surface-tint-info border-info/12",
+  rose: "surface-tint-rose border-error/10",
 } as const;
 
 interface StatCardProps {
   label: string;
   value: string | number;
   hint?: string;
+  subtext?: string;
   icon?: LucideIcon;
   accent?: keyof typeof valueColors;
   progress?: number;
+  progressLabel?: string;
   className?: string;
 }
 
@@ -39,9 +61,11 @@ export function StatCard({
   label,
   value,
   hint,
+  subtext,
   icon: Icon,
   accent = "default",
   progress,
+  progressLabel,
   className,
 }: StatCardProps) {
   const pct = progress != null ? Math.min(100, Math.max(0, progress)) : null;
@@ -49,18 +73,17 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-xl border border-border bg-surface-elevated p-5 micro-shadow hover-lift transition-premium hover:border-accent-container/20",
+        "cinematic-panel cinematic-panel-interactive group relative overflow-hidden rounded-xl border p-5",
+        surfaceTints[accent],
         className
       )}
     >
       {Icon && (
-        <div className="pointer-events-none absolute right-3 top-3 opacity-10 transition-opacity group-hover:opacity-20">
+        <div className="pointer-events-none absolute right-3 top-3 opacity-[0.12] transition-opacity group-hover:opacity-[0.22]">
           <Icon className={cn("h-16 w-16", iconColors[accent])} />
         </div>
       )}
-      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
+      <p className="cinematic-section-title">{label}</p>
       <div className="mt-2 flex items-baseline gap-1.5">
         <span
           className={cn(
@@ -74,12 +97,23 @@ export function StatCard({
           <span className="text-sm text-muted-foreground">{hint}</span>
         )}
       </div>
+      {subtext && (
+        <p className="mt-1 text-sm text-muted">{subtext}</p>
+      )}
       {pct != null && (
-        <div className="mt-4 h-1.5 w-full rounded-full bg-surface-muted">
-          <div
-            className={cn("h-1.5 rounded-full transition-all duration-700 ease-out", barColors[accent])}
-            style={{ width: `${pct}%` }}
-          />
+        <div className="mt-4">
+          <div className="h-2 w-full rounded-full bg-surface-muted/80">
+            <div
+              className={cn(
+                "h-2 rounded-full transition-all duration-700 ease-out",
+                barColors[accent]
+              )}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          {progressLabel && (
+            <p className="mt-1.5 text-xs text-muted-foreground">{progressLabel}</p>
+          )}
         </div>
       )}
     </div>

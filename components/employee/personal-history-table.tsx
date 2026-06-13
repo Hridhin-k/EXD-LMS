@@ -21,6 +21,8 @@ interface PersonalHistoryTableProps {
   lateArrivals: LateArrival[];
   limit?: number;
   showViewAll?: boolean;
+  leavesHref?: string;
+  lateHref?: string;
 }
 
 function mergeHistory(
@@ -67,11 +69,18 @@ export function PersonalHistoryTable({
   lateArrivals,
   limit,
   showViewAll = false,
+  leavesHref = "/employee/leaves",
+  lateHref = "/employee/late",
 }: PersonalHistoryTableProps) {
   const rows = mergeHistory(leaveRequests, lateArrivals, limit);
 
   return (
-    <PanelCard title="Personal History" bodyClassName="p-0">
+    <PanelCard
+      title="Recent leave & attendance"
+      description="Your latest requests and late arrivals in one place"
+      tint="info"
+      bodyClassName="p-0"
+    >
       {rows.length === 0 ? (
         <div className="p-6">
           <EmptyState
@@ -81,9 +90,9 @@ export function PersonalHistoryTable({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="data-table w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface-muted">
+              <tr>
                 <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Type
                 </th>
@@ -103,10 +112,7 @@ export function PersonalHistoryTable({
                 if (row.kind === "leave") {
                   const { request } = row;
                   return (
-                    <tr
-                      key={`leave-${row.id}`}
-                      className="transition-colors hover:bg-surface-muted/50"
-                    >
+                    <tr key={`leave-${row.id}`}>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
                           <LeaveTypeIcon leaveType={request.leave_type} />
@@ -130,10 +136,7 @@ export function PersonalHistoryTable({
 
                 const { arrival } = row;
                 return (
-                  <tr
-                    key={`late-${row.id}`}
-                    className="transition-colors hover:bg-surface-muted/50"
-                  >
+                  <tr key={`late-${row.id}`}>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
                         <AlarmClock className="h-4 w-4 shrink-0 text-error" />
@@ -161,14 +164,14 @@ export function PersonalHistoryTable({
       {showViewAll && rows.length > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-4 border-t border-border bg-surface-muted px-5 py-4">
           <Link
-            href="/employee/leaves"
+            href={leavesHref}
             className="text-sm font-semibold text-accent-container hover:underline"
           >
             All leave requests
           </Link>
           <span className="text-muted-foreground">·</span>
           <Link
-            href="/employee/late"
+            href={lateHref}
             className="text-sm font-semibold text-accent-container hover:underline"
           >
             All late logs

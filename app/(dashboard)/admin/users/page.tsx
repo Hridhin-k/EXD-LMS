@@ -1,8 +1,9 @@
 import { Suspense } from "react";
-import { Header } from "@/components/layout/header";
+import { PageShell } from "@/components/layout/page-shell";
 import { TeamDirectory } from "@/components/admin/team-directory";
 import {
   getTeamProfilesCount,
+  getTeams,
   searchTeamProfiles,
 } from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
@@ -22,25 +23,27 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
   const raw = await searchParams;
   const filters = parseTeamDirectorySearchParams(raw);
 
-  const [{ profiles, filteredCount }, totalCount] = await Promise.all([
+  const [{ profiles, filteredCount }, totalCount, teams] = await Promise.all([
     searchTeamProfiles(filters),
     getTeamProfilesCount(),
+    getTeams(),
   ]);
 
   return (
-    <>
-      <Header title="Team" />
-      <div className="p-6 lg:p-8">
-        <Suspense fallback={null}>
-          <TeamDirectory
-            users={profiles}
-            totalCount={totalCount}
-            filteredCount={filteredCount}
-            filters={filters}
-            currentUserId={profile.id}
-          />
-        </Suspense>
-      </div>
-    </>
+    <PageShell
+      title="Members"
+      description="Manage and connect with personnel across your organization."
+    >
+      <Suspense fallback={null}>
+        <TeamDirectory
+          users={profiles}
+          teams={teams}
+          totalCount={totalCount}
+          filteredCount={filteredCount}
+          filters={filters}
+          currentUserId={profile.id}
+        />
+      </Suspense>
+    </PageShell>
   );
 }

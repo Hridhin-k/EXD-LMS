@@ -1,30 +1,32 @@
 "use client";
 
 import { Mail, Settings2 } from "lucide-react";
-import type { CompanyWing, Profile, UserRole } from "@/lib/types/database";
+import type { Department, Profile, UserRole } from "@/lib/types/database";
+import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { gmailComposeUrl, roleLabel } from "@/lib/utils/format";
+import { departmentLabel, gmailComposeUrl, roleLabel } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 
-const DEPARTMENT_BADGE: Record<CompanyWing, string> = {
-  development: "DEV",
-  marketing: "MKT",
+const DEPARTMENT_BADGE: Record<Department, string> = {
+  explaineddigital: "ED",
+  the_better_agency: "TBA",
 };
 
 function isLeadership(role: UserRole) {
-  return role === "admin" || role === "manager";
+  return role === "admin" || role === "manager" || role === "team_lead";
 }
 
 function avatarRing(user: Profile) {
   if (user.role === "admin") return "border-border";
-  if (user.wing === "marketing") return "border-accent-container/40";
-  if (user.wing === "development") return "border-accent-container";
+  if (user.department_id === "the_better_agency") return "border-warning/40";
+  if (user.department_id === "explaineddigital") return "border-accent-container";
   return "border-border";
 }
 
 interface TeamMemberCardProps {
   user: Profile;
   isCurrentUser: boolean;
+  teamName?: string | null;
   onManage?: () => void;
   className?: string;
 }
@@ -32,6 +34,7 @@ interface TeamMemberCardProps {
 export function TeamMemberCard({
   user,
   isCurrentUser,
+  teamName,
   onManage,
   className,
 }: TeamMemberCardProps) {
@@ -42,21 +45,32 @@ export function TeamMemberCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col items-center rounded-xl border border-border bg-surface-elevated p-5 text-center micro-shadow",
-        "transition-premium hover-lift",
-        "hover:border-accent-container/50 hover:shadow-elevated",
+        "app-card group relative flex h-full flex-col items-center rounded-lg border bg-surface-elevated p-5 text-center",
+        user.department_id === "the_better_agency"
+          ? "border-warning/12 surface-tint-warning"
+          : user.department_id === "explaineddigital"
+            ? "border-accent-container/12 surface-tint-accent"
+            : "border-border surface-tint-info",
+        "transition-premium",
+        "hover:border-accent-container/40",
         !isActive && "opacity-90",
         className
       )}
     >
-      {isActive && (
-        <span
-          className="absolute right-4 top-4 flex h-3 w-3"
-          title="Active"
+      {isActive ? (
+        <Badge
+          variant="approved"
+          className="absolute right-3 top-3 text-[10px]"
         >
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-tertiary opacity-50" />
-          <span className="relative inline-flex h-3 w-3 rounded-full bg-tertiary" />
-        </span>
+          Active
+        </Badge>
+      ) : (
+        <Badge
+          variant="rejected"
+          className="absolute right-3 top-3 text-[10px] capitalize"
+        >
+          {user.status}
+        </Badge>
       )}
 
       <div className="relative mb-3 shrink-0">
@@ -70,17 +84,17 @@ export function TeamMemberCard({
             !isActive && "grayscale"
           )}
         />
-        {!isAdmin && user.wing && (
+        {!isAdmin && user.department_id && (
           <span
-            title={user.wing}
+            title={user.department_id}
             className={cn(
               "absolute -bottom-0.5 right-0 rounded-full border border-surface-elevated px-1.5 py-0.5 text-[10px] font-bold",
-              user.wing === "development"
+              user.department_id === "explaineddigital"
                 ? "bg-accent-container text-accent-foreground"
-                : "bg-surface-muted text-muted"
+                : "bg-warning-muted text-warning"
             )}
           >
-            {DEPARTMENT_BADGE[user.wing]}
+            {DEPARTMENT_BADGE[user.department_id]}
           </span>
         )}
       </div>
@@ -101,8 +115,16 @@ export function TeamMemberCard({
           {roleLabel(user.role)}
         </p>
         <p className="mt-1 min-h-[1rem] text-xs font-medium text-muted-foreground">
-          {isAdmin ? "Organization-wide" : "\u00A0"}
+          {isAdmin
+            ? "Organization-wide"
+            : departmentLabel(user.department_id)}
         </p>
+        {!isAdmin && teamName && (
+          <p className="mt-0.5 text-xs text-muted">Team: {teamName}</p>
+        )}
+        {!isAdmin && !teamName && user.role !== "manager" && (
+          <p className="mt-0.5 text-xs text-muted">No team assigned</p>
+        )}
         <p className="mt-1 w-full truncate px-1 text-sm text-muted">
           {user.email}
         </p>
@@ -113,7 +135,7 @@ export function TeamMemberCard({
           href={gmailComposeUrl(user.email)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted text-muted transition-colors hover:bg-accent-container hover:text-accent-foreground"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-muted text-muted transition-colors hover:bg-accent-container hover:text-accent-foreground"
           aria-label={`Email ${user.full_name} in Gmail`}
         >
           <Mail className="h-4 w-4" />
@@ -122,7 +144,7 @@ export function TeamMemberCard({
           <button
             type="button"
             onClick={onManage}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted text-muted transition-colors hover:bg-accent-container hover:text-accent-foreground"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-muted text-muted transition-colors hover:bg-accent-container hover:text-accent-foreground"
             aria-label={`Manage ${user.full_name}`}
           >
             <Settings2 className="h-4 w-4" />

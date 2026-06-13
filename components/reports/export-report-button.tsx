@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Download } from "lucide-react";
 import { generateAttendanceReport } from "@/lib/actions/reports";
+import { toast } from "@/lib/utils/toast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 
@@ -27,7 +28,9 @@ export function ExportReportButton({
     startTransition(async () => {
       const result = await generateAttendanceReport();
       if (result.error || !result.csv) {
-        setError(result.error ?? "Failed to generate report.");
+        const message = result.error ?? "Failed to generate report.";
+        setError(message);
+        toast.error("Export failed", message);
         return;
       }
 
@@ -38,6 +41,7 @@ export function ExportReportButton({
       link.download = result.filename ?? "attendance-report.csv";
       link.click();
       URL.revokeObjectURL(url);
+      toast.success("Report downloaded");
     });
   }
 

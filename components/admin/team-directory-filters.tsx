@@ -6,7 +6,14 @@ import { Search } from "lucide-react";
 import { DEPARTMENTS } from "@/lib/constants";
 import type { TeamDirectoryParams } from "@/lib/team-directory";
 import { buildTeamDirectoryUrl } from "@/lib/team-directory";
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils/cn";
+
+const SORT_OPTIONS = [
+  { value: "name-asc" as const, label: "Name (A–Z)" },
+  { value: "role-leadership" as const, label: "Role (Leaders first)" },
+  { value: "newest" as const, label: "Newest first" },
+];
 
 interface TeamDirectoryFiltersProps {
   filters: TeamDirectoryParams;
@@ -58,19 +65,19 @@ export function TeamDirectoryFilters({ filters }: TeamDirectoryFiltersProps) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name, role or email…"
-            aria-label="Search team members"
-            className="w-full rounded-xl border border-border bg-surface-elevated py-3 pl-10 pr-4 text-sm micro-shadow outline-none transition-all focus:border-accent-container focus:ring-2 focus:ring-accent-container/20"
+            aria-label="Search members"
+            className="form-field-surface h-9 w-full rounded-md border border-border py-2 pl-10 pr-3 text-sm outline-none transition-colors focus:border-accent-container focus:ring-2 focus:ring-ring/40"
           />
         </div>
 
-        <div className="flex gap-1 rounded-xl border border-border bg-surface-muted p-1">
+        <div className="flex gap-0.5 rounded-md border border-border bg-surface-muted p-1">
           <button
             type="button"
             onClick={() => navigate({ department: "all" })}
             className={cn(
-              "rounded-lg px-4 py-2 text-xs font-bold transition-colors",
+              "rounded-sm px-3 py-1.5 text-xs font-medium transition-colors",
               filters.department === "all"
-                ? "bg-surface-elevated text-accent-container micro-shadow"
+                ? "bg-surface-elevated text-accent-container shadow-micro"
                 : "text-muted hover:bg-surface-elevated/50 hover:text-foreground"
             )}
           >
@@ -82,9 +89,9 @@ export function TeamDirectoryFilters({ filters }: TeamDirectoryFiltersProps) {
               type="button"
               onClick={() => navigate({ department: d.value })}
               className={cn(
-                "rounded-lg px-4 py-2 text-xs font-bold transition-colors",
+                "rounded-sm px-3 py-1.5 text-xs font-medium transition-colors",
                 filters.department === d.value
-                  ? "bg-surface-elevated text-accent-container micro-shadow"
+                  ? "bg-surface-elevated text-accent-container shadow-micro"
                   : "text-muted hover:bg-surface-elevated/50 hover:text-foreground"
               )}
             >
@@ -94,23 +101,13 @@ export function TeamDirectoryFilters({ filters }: TeamDirectoryFiltersProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          Sort by:
-        </span>
-        <select
-          value={filters.sort}
-          onChange={(e) =>
-            navigate({ sort: e.target.value as TeamDirectoryParams["sort"] })
-          }
-          className="cursor-pointer border-none bg-transparent text-sm font-semibold text-foreground outline-none focus:ring-0"
-          aria-label="Sort team members"
-        >
-          <option value="name-asc">Name (A–Z)</option>
-          <option value="role-leadership">Role (Leaders first)</option>
-          <option value="newest">Newest first</option>
-        </select>
-      </div>
+      <Select
+        label="Sort by"
+        value={filters.sort}
+        options={SORT_OPTIONS}
+        onChange={(sort) => navigate({ sort })}
+        className="w-full min-w-[200px] sm:w-auto"
+      />
     </div>
   );
 }

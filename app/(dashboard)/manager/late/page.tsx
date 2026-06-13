@@ -1,21 +1,30 @@
-import { Header } from "@/components/layout/header";
+import { PageShell } from "@/components/layout/page-shell";
 import { LateMonitoring } from "@/components/manager/late-monitoring";
-import { getLateArrivalsWithEmployees } from "@/lib/data/queries";
+import { MarkLateForMember } from "@/components/manager/mark-late-for-member";
+import {
+  filterLateArrivalsByMemberIds,
+  getLateArrivalsWithEmployees,
+  getManagedMemberIds,
+  getMarkLateEligibleMembers,
+} from "@/lib/data/queries";
 import { requireRole } from "@/lib/auth/require-role";
 
 export default async function ManagerLatePage() {
-  await requireRole("manager");
-  const arrivals = await getLateArrivalsWithEmployees();
+  const profile = await requireRole("manager");
+  const memberIds = await getManagedMemberIds(profile.id);
+  const [allArrivals, manageableMembers] = await Promise.all([
+    getLateArrivalsWithEmployees(),
+    getMarkLateEligibleMembers(profile),
+  ]);
+  const arrivals = filterLateArrivalsByMemberIds(allArrivals, memberIds);
 
   return (
-    <>
-      <Header
-        title="Late Monitoring"
-        description="Track late arrival trends across your department"
-      />
-      <div className="p-8">
-        <LateMonitoring arrivals={arrivals} />
-      </div>
-    </>
+    <PageShell
+      title="Late Monitoring"
+      description="Track late arrival trends across your teams."
+    >
+      <MarkLateForMember members={manageableMembers} />
+      <LateMonitoring arrivals={arrivals} scope="team" />
+    </PageShell>
   );
 }

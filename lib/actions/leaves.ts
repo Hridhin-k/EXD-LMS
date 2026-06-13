@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { format } from "date-fns";
 import { getProfile } from "@/lib/auth/get-profile";
+import { isReviewer } from "@/lib/auth/permissions";
+import { revalidateAfterLeaveChange } from "@/lib/auth/revalidate-dashboards";
 import { createClient } from "@/lib/supabase/server";
 import type { LeaveType, RequestStatus } from "@/lib/types/database";
 
@@ -32,12 +33,7 @@ export async function createLeaveRequest(input: {
 
   if (error) return { error: error.message };
 
-  revalidatePath("/employee");
-  revalidatePath("/employee/leaves");
-  revalidatePath("/manager");
-  revalidatePath("/manager/approvals");
-  revalidatePath("/admin");
-
+  revalidateAfterLeaveChange();
   return { success: true };
 }
 
@@ -47,12 +43,12 @@ export async function reviewLeaveRequest(input: {
   reviewComment?: string;
 }) {
   const profile = await getProfile();
-  if (!profile || !["admin", "manager"].includes(profile.role)) {
-    return { error: "Unauthorized" };
+  if (!profile || !isReviewer(profile.role)) {
+    return { error: "You are not allowed to review leave requests." };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("leave_requests")
     .update({
       status: input.status,
@@ -60,15 +56,18 @@ export async function reviewLeaveRequest(input: {
       review_comment: input.reviewComment?.trim() || null,
     })
     .eq("id", input.requestId)
-    .eq("status", "pending");
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
 
   if (error) return { error: error.message };
+  if (!updated) {
+    return {
+      error:
+        "This request could not be updated. It may already be reviewed or you do not have permission.",
+    };
+  }
 
-  revalidatePath("/manager");
-  revalidatePath("/manager/approvals");
-  revalidatePath("/admin");
-  revalidatePath("/employee");
-  revalidatePath("/employee/leaves");
-
+  revalidateAfterLeaveChange();
   return { success: true };
 }

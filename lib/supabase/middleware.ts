@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/types/database";
 import { ROLE_DASHBOARD_PATHS } from "@/lib/constants";
+import { canAccessRoute } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/types/database";
 
 const PUBLIC_ROUTES = ["/login", "/auth/callback"];
@@ -87,6 +88,27 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = ROLE_DASHBOARD_PATHS[role];
       return NextResponse.redirect(url);
+    }
+  }
+
+  if (user && !isPublicRoute) {
+    const protectedPrefixes = [
+      "/admin",
+      "/manager",
+      "/team-lead",
+      "/employee",
+    ];
+    const isRoleRoute = protectedPrefixes.some((prefix) =>
+      pathname.startsWith(prefix)
+    );
+
+    if (isRoleRoute) {
+      const role = await getRole(user.id);
+      if (role && !canAccessRoute(role, pathname)) {
+        const url = request.nextUrl.clone();
+        url.pathname = ROLE_DASHBOARD_PATHS[role];
+        return NextResponse.redirect(url);
+      }
     }
   }
 

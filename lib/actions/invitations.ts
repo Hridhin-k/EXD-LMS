@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { getProfile } from "@/lib/auth/get-profile";
 import { createClient } from "@/lib/supabase/server";
-import type { CompanyWing, UserRole } from "@/lib/types/database";
+import type { Department, UserRole } from "@/lib/types/database";
 
 export async function sendInvitation(input: {
   email: string;
   role: UserRole;
-  wing?: CompanyWing | null;
+  departmentId?: Department | null;
+  teamId?: string | null;
 }) {
   const profile = await getProfile();
   if (!profile || profile.role !== "admin") {
@@ -20,12 +21,34 @@ export async function sendInvitation(input: {
     return { error: "Please enter a valid email address." };
   }
 
-  const wing = input.role === "admin" ? null : input.wing ?? null;
-  if (input.role !== "admin" && !wing) {
+  const departmentId =
+    input.role === "admin" ? null : input.departmentId ?? null;
+  if (input.role !== "admin" && !departmentId) {
     return { error: "Please select a department for this role." };
   }
 
+  const needsTeam =
+    input.role === "team_lead" ||
+    input.role === "employee" ||
+    input.role === "intern";
+
+  if (needsTeam && !input.teamId) {
+    return { error: "Please select a team for this role." };
+  }
+
   const supabase = await createClient();
+
+  if (input.teamId && departmentId) {
+    const { data: team } = await supabase
+      .from("teams")
+      .select("department_id")
+      .eq("id", input.teamId)
+      .maybeSingle();
+
+    if (!team || team.department_id !== departmentId) {
+      return { error: "Selected team does not belong to this department." };
+    }
+  }
 
   const { data: existingProfile } = await supabase
     .from("profiles")
@@ -40,7 +63,8 @@ export async function sendInvitation(input: {
   const { error } = await supabase.from("invitations").insert({
     email,
     role: input.role,
-    wing,
+    department_id: departmentId,
+    team_id: input.teamId ?? null,
     invited_by: profile.id,
   });
 

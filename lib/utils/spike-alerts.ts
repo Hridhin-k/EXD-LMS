@@ -1,4 +1,4 @@
-import type { LateArrival, Profile } from "@/lib/types/database";
+import type { EmployeeSummary, LateArrival } from "@/lib/types/database";
 
 export interface SpikeAlert {
   employeeId: string;
@@ -9,7 +9,7 @@ export interface SpikeAlert {
 }
 
 type ArrivalWithEmployee = LateArrival & {
-  employee: Pick<Profile, "full_name" | "email" | "wing">;
+  employee: EmployeeSummary;
 };
 
 const CRITICAL_THRESHOLD = 3;

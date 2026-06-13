@@ -1,11 +1,18 @@
 import { format, parseISO } from "date-fns";
 import type { LateArrival } from "@/lib/types/database";
+import { lateOffsetBarClass } from "@/lib/utils/chart-colors";
 import { getDailyLateOffsetTrend } from "@/lib/utils/late-stats";
 import { cn } from "@/lib/utils/cn";
 
 interface LateArrivalTrendChartProps {
   arrivals: LateArrival[];
 }
+
+const LEGEND = [
+  { color: "bg-tertiary/50", label: "≤15 min" },
+  { color: "bg-warning/50", label: "16–30 min" },
+  { color: "bg-error/40", label: ">30 min" },
+] as const;
 
 export function LateArrivalTrendChart({ arrivals }: LateArrivalTrendChartProps) {
   const trend = getDailyLateOffsetTrend(arrivals, 30);
@@ -15,13 +22,22 @@ export function LateArrivalTrendChart({ arrivals }: LateArrivalTrendChartProps) 
   const lastLabel = trend[trend.length - 1]?.date;
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-border bg-surface-elevated p-6 micro-shadow">
-      <div className="mb-6 flex items-center justify-between">
-        <h3 className="text-base font-semibold text-foreground">30-Day Arrival Trend</h3>
-        <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <span className="h-3 w-3 rounded-full bg-accent-container" />
-          Late Offset
-        </span>
+    <div className="app-card surface-tint-info card-accent-top accent-bar-info flex h-full flex-col overflow-hidden rounded-2xl border border-info/12 p-5 sm:p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-base font-semibold text-foreground">
+          30-Day Arrival Trend
+        </h3>
+        <div className="flex flex-wrap items-center gap-3">
+          {LEGEND.map((item) => (
+            <span
+              key={item.label}
+              className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
+            >
+              <span className={cn("h-2.5 w-2.5 rounded-full", item.color)} />
+              {item.label}
+            </span>
+          ))}
+        </div>
       </div>
 
       {arrivals.length === 0 ? (
@@ -30,7 +46,7 @@ export function LateArrivalTrendChart({ arrivals }: LateArrivalTrendChartProps) 
         </div>
       ) : (
         <>
-          <div className="flex h-[200px] items-end justify-between gap-0.5 px-1">
+          <div className="flex h-[200px] items-end justify-between gap-0.5 rounded-lg bg-info-muted/25 px-2 py-2">
             {trend.map((day) => {
               const heightPct = day.hasEntry
                 ? Math.max(15, Math.round((day.offsetMinutes / maxOffset) * 100))
@@ -47,10 +63,10 @@ export function LateArrivalTrendChart({ arrivals }: LateArrivalTrendChartProps) 
                 >
                   <div
                     className={cn(
-                      "w-full rounded-t-sm transition-colors",
+                      "w-full rounded-t-sm transition-colors duration-300",
                       day.hasEntry
-                        ? "bg-accent-container/40 group-hover:bg-accent-container"
-                        : "bg-accent-container/10"
+                        ? lateOffsetBarClass(day.offsetMinutes)
+                        : "bg-accent-container/8"
                     )}
                     style={{ height: `${heightPct}%` }}
                   />

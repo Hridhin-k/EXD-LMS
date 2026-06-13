@@ -36,14 +36,12 @@ export function MetricBento({ metrics }: MetricBentoProps) {
           <div
             key={m.label}
             className={cn(
-              "flex h-40 flex-col justify-between rounded-xl border border-border bg-surface-elevated p-5 micro-shadow",
+              "cinematic-panel cinematic-panel-interactive flex h-32 flex-col justify-between rounded-xl p-5",
               m.wide && "relative overflow-hidden md:col-span-2"
             )}
           >
             <div className="flex items-start justify-between gap-3">
-              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                {m.label}
-              </span>
+              <span className="cinematic-section-title">{m.label}</span>
               <span
                 className={cn(
                   "rounded-lg p-2",
@@ -56,7 +54,7 @@ export function MetricBento({ metrics }: MetricBentoProps) {
               </span>
             </div>
             <div>
-              <p className="text-3xl font-semibold tracking-tight text-foreground">
+              <p className="text-2xl font-semibold tracking-tight text-foreground">
                 {m.value}
               </p>
               {m.hint && (

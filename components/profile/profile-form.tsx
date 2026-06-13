@@ -55,7 +55,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           <div>
             <p className="text-xs text-muted-foreground">Department</p>
             <p className="mt-1 text-sm font-medium text-foreground">
-              {departmentLabel(profile.wing)}
+              {departmentLabel(profile.department_id)}
             </p>
           </div>
           <div>

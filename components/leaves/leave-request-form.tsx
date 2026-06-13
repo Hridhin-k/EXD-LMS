@@ -3,8 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createLeaveRequest } from "@/lib/actions/leaves";
+import { toast } from "@/lib/utils/toast";
 import { LEAVE_TYPES } from "@/lib/constants";
-import type { LeaveType } from "@/lib/types/database";
+import type { LeaveBalance, LeaveType } from "@/lib/types/database";
+import { formatLeaveBalanceSummary } from "@/lib/utils/leave-balance";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { DateRangePicker, type DateRange } from "@/components/ui/date-range-picker";
@@ -14,11 +16,13 @@ import { PanelCard } from "@/components/employee/panel-card";
 
 interface LeaveRequestFormProps {
   variant?: "default" | "panel" | "inline";
+  balance?: LeaveBalance | null;
   onSuccess?: () => void;
 }
 
 export function LeaveRequestForm({
   variant = "default",
+  balance,
   onSuccess,
 }: LeaveRequestFormProps) {
   const router = useRouter();
@@ -27,12 +31,10 @@ export function LeaveRequestForm({
   const [dateRange, setDateRange] = useState<DateRange>({ from: null, to: null });
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setSuccess(false);
 
     if (!dateRange.from || !dateRange.to) {
       setError("Please select a complete date range.");
@@ -52,7 +54,7 @@ export function LeaveRequestForm({
         return;
       }
 
-      setSuccess(true);
+      toast.success("Leave request submitted");
       setReason("");
       setDateRange({ from: null, to: null });
       setLeaveType("casual");
@@ -63,8 +65,26 @@ export function LeaveRequestForm({
 
   const formId = "leave-request-form";
 
+  const balanceKey =
+    leaveType === "annual" ? "annual" : leaveType === "sick" ? "sick" : "casual";
+  const selectedBalance =
+    balance != null ? formatLeaveBalanceSummary(balance, balanceKey) : null;
+
   const formFields = (
     <>
+      {selectedBalance && (
+        <div className="rounded-lg border border-accent-container/15 bg-accent-muted/40 px-4 py-3 text-sm">
+          <p className="font-medium text-foreground">
+            {LEAVE_TYPES.find((t) => t.value === leaveType)?.label} available:{" "}
+            <span className="text-accent-container">
+              {selectedBalance.remaining} of {selectedBalance.total} days
+            </span>
+          </p>
+          <p className="mt-0.5 text-xs text-muted">
+            {selectedBalance.usedLabel} so far this year
+          </p>
+        </div>
+      )}
       {variant === "panel" ? (
         <div className="grid gap-6 md:grid-cols-2">
           <DateRangePicker
@@ -117,11 +137,6 @@ export function LeaveRequestForm({
       {error && (
         <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
       )}
-      {success && (
-        <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          Leave request submitted successfully.
-        </p>
-      )}
       {(variant === "default" || variant === "inline") && (
         <Button
           type="submit"
@@ -146,6 +161,7 @@ export function LeaveRequestForm({
     return (
       <PanelCard
         title="Request Leave"
+        tint="accent"
         headerAction={
           <Button type="submit" form={formId} disabled={isPending} size="sm">
             {isPending ? "Submitting…" : "Submit Request"}
@@ -161,7 +177,11 @@ export function LeaveRequestForm({
   }
 
   return (
-    <Card title="Request Leave" description="Submit a new leave application">
+    <Card
+      title="Request Leave"
+      description="Submit a new leave application"
+      tint="accent"
+    >
       <CardBody>
         <form onSubmit={handleSubmit} className="space-y-5">
           {formFields}

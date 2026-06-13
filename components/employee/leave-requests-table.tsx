@@ -21,7 +21,7 @@ function LeaveTypeIcon({ type }: { type: LeaveType }) {
 
 function iconBg(type: LeaveType) {
   if (type === "sick") return "bg-red-50 text-error";
-  if (type === "casual") return "bg-surface-muted text-muted";
+  if (type === "casual") return "bg-success-muted text-tertiary";
   return "bg-accent-muted text-accent-container";
 }
 
@@ -38,7 +38,7 @@ function statusChip(status: RequestStatus) {
 export function LeaveRequestsTable({ requests }: LeaveRequestsTableProps) {
   if (requests.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-surface-elevated p-8 micro-shadow">
+      <div className="app-card rounded-2xl border border-border bg-surface-elevated p-8">
         <EmptyState
           title="No leave requests"
           description="Submit a new request to see it listed here."
@@ -48,19 +48,25 @@ export function LeaveRequestsTable({ requests }: LeaveRequestsTableProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated micro-shadow">
+    <div className="app-card surface-tint-accent card-accent-top accent-bar-accent overflow-hidden rounded-2xl border border-accent-container/12">
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="data-table w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border bg-surface-muted">
+            <tr>
               <th className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Leave Type
+                Leave type
               </th>
               <th className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Date Range
+                Dates
               </th>
               <th className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Duration
+                Days
+              </th>
+              <th className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Submitted
+              </th>
+              <th className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Reason
               </th>
               <th className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Status
@@ -69,10 +75,7 @@ export function LeaveRequestsTable({ requests }: LeaveRequestsTableProps) {
           </thead>
           <tbody className="divide-y divide-border-subtle">
             {requests.map((req) => (
-              <tr
-                key={req.id}
-                className="transition-colors hover:bg-surface-muted/50"
-              >
+              <tr key={req.id}>
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-2">
                     <div
@@ -84,7 +87,7 @@ export function LeaveRequestsTable({ requests }: LeaveRequestsTableProps) {
                       <LeaveTypeIcon type={req.leave_type} />
                     </div>
                     <span className="font-medium text-foreground">
-                      {leaveTypeLabel(req.leave_type).replace(" Leave", "")}
+                      {leaveTypeLabel(req.leave_type)}
                     </span>
                   </div>
                 </td>
@@ -94,8 +97,19 @@ export function LeaveRequestsTable({ requests }: LeaveRequestsTableProps) {
                     <> – {formatDate(req.end_date)}</>
                   )}
                 </td>
+                <td className="px-5 py-4 font-medium tabular-nums text-foreground">
+                  {req.days_count}
+                </td>
                 <td className="px-5 py-4 text-muted">
-                  {req.days_count} day{req.days_count !== 1 ? "s" : ""}
+                  {formatDate(req.created_at.slice(0, 10))}
+                </td>
+                <td className="max-w-xs px-5 py-4">
+                  <p className="line-clamp-2 text-muted">{req.reason}</p>
+                  {req.status === "rejected" && req.review_comment && (
+                    <p className="mt-1 text-xs text-error">
+                      Feedback: {req.review_comment}
+                    </p>
+                  )}
                 </td>
                 <td className="px-5 py-4">
                   <span
@@ -114,7 +128,7 @@ export function LeaveRequestsTable({ requests }: LeaveRequestsTableProps) {
       </div>
       <div className="flex items-center justify-between border-t border-border bg-surface-muted px-5 py-3">
         <span className="text-xs font-medium text-muted-foreground">
-          Showing {requests.length} request{requests.length !== 1 ? "s" : ""}
+          {requests.length} request{requests.length !== 1 ? "s" : ""} shown
         </span>
       </div>
     </div>

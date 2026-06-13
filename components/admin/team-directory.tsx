@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { UserPlus } from "lucide-react";
-import type { Profile } from "@/lib/types/database";
+import type { Profile, Team } from "@/lib/types/database";
 import {
   buildTeamDirectoryUrl,
   type TeamDirectoryParams,
@@ -10,9 +10,11 @@ import { TeamDirectoryFilters } from "@/components/admin/team-directory-filters"
 import { TeamDirectoryGrid } from "@/components/admin/team-directory-grid";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface TeamDirectoryProps {
   users: Profile[];
+  teams: Team[];
   totalCount: number;
   filteredCount: number;
   filters: TeamDirectoryParams;
@@ -21,6 +23,7 @@ interface TeamDirectoryProps {
 
 export function TeamDirectory({
   users,
+  teams,
   totalCount,
   filteredCount,
   filters,
@@ -32,15 +35,7 @@ export function TeamDirectory({
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-            Team Directory
-          </h1>
-          <p className="mt-1 text-base text-muted">
-            Manage and connect with personnel across your organization.
-          </p>
-        </div>
+      <div className="flex justify-end">
         <Button asChild className="gap-2 micro-shadow">
           <Link href="/admin/invites">
             <UserPlus className="h-4 w-4" />
@@ -49,7 +44,14 @@ export function TeamDirectory({
         </Button>
       </div>
 
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <Skeleton className="h-11 w-full max-w-md rounded-xl" />
+            <Skeleton className="h-10 w-48 rounded-lg" />
+          </div>
+        }
+      >
         <TeamDirectoryFilters filters={filters} />
       </Suspense>
 
@@ -68,13 +70,13 @@ export function TeamDirectory({
       )}
 
       {users.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface-elevated p-12 micro-shadow">
+        <div className="rounded-lg border border-border bg-surface-elevated p-12 micro-shadow">
           <EmptyState
-            title="No team members found"
+            title="No members found"
             description={
               filters.q || filters.department !== "all"
                 ? "Try adjusting your search or department filter."
-                : "Invite members to populate your team directory."
+                : "Invite members to get started."
             }
           />
         </div>
@@ -82,6 +84,7 @@ export function TeamDirectory({
         <>
           <TeamDirectoryGrid
             users={users}
+            teams={teams}
             currentUserId={currentUserId}
           />
 

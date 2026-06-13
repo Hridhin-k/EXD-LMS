@@ -151,7 +151,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
             <ReadOnlyField
               label="Department"
               icon={Building2}
-              value={departmentLabel(profile.wing)}
+              value={departmentLabel(profile.department_id)}
             />
             <ReadOnlyField
               label="Account Status"
@@ -243,7 +243,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
             <div className="flex justify-between gap-2">
               <dt className="text-muted">Department</dt>
               <dd className="font-medium text-foreground">
-                {departmentLabel(profile.wing)}
+                {departmentLabel(profile.department_id)}
               </dd>
             </div>
             <div className="flex justify-between gap-2">

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Building2, Info, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const isConfigured =
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
@@ -73,24 +74,23 @@ function LoginForm() {
   }
 
   return (
-    <main className="flex w-full max-w-[440px] flex-col gap-6">
-      <header className="flex flex-col items-center gap-1 text-center">
-        <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-accent shadow-sm">
+    <main className="flex w-full flex-col gap-8">
+      <header className="flex flex-col items-center gap-2 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent shadow-elevated">
           <Building2 className="h-7 w-7 text-accent-foreground" />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-accent">
-          LMS
-        </h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-accent">LMS</h1>
         <p className="text-sm text-muted-foreground">
           Enterprise Leave &amp; Attendance Management
         </p>
       </header>
 
-      <section className="relative flex flex-col gap-6 overflow-hidden rounded-xl border border-border bg-surface-elevated p-8 micro-shadow">
+      <section className="cinematic-panel shadow-elevated relative flex flex-col gap-6 overflow-hidden rounded-2xl p-6 sm:p-8">
         <div className="absolute left-0 top-0 h-1 w-full bg-accent" />
 
         <div>
-          <h2 className="text-base font-semibold text-foreground">Sign In</h2>
+          <p className="cinematic-section-title mb-2">Authentication</p>
+          <h2 className="text-lg font-semibold text-foreground">Sign in</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Welcome back. Sign in with your invited Google work account to
             continue to your dashboard.
@@ -105,7 +105,8 @@ function LoginForm() {
         )}
 
         <Button
-          className="h-11 w-full active:scale-[0.98]"
+          className="w-full"
+          size="lg"
           variant="secondary"
           onClick={handleGoogleSignIn}
           disabled={loading || !isConfigured}
@@ -143,9 +144,22 @@ function LoginForm() {
   );
 }
 
+function LoginSkeleton() {
+  return (
+    <main className="flex w-full flex-col gap-6">
+      <div className="flex flex-col items-center gap-3">
+        <Skeleton className="h-12 w-12 rounded-xl" />
+        <Skeleton className="h-8 w-24" />
+        <Skeleton className="h-4 w-56" />
+      </div>
+      <Skeleton className="h-72 w-full rounded-xl" />
+    </main>
+  );
+}
+
 export default function LoginPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<LoginSkeleton />}>
       <LoginForm />
     </Suspense>
   );

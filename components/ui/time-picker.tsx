@@ -68,13 +68,13 @@ function DigitColumn({
       <button
         type="button"
         onClick={onIncrement}
-        className="rounded p-0.5 text-muted-foreground transition-colors hover:text-accent"
+        className="touch-target pressable flex items-center justify-center rounded-xl text-muted-foreground transition-premium hover:text-accent"
         aria-label={`Increase ${ariaLabel}`}
       >
         <ChevronUp className="h-6 w-6" />
       </button>
       <div
-        className="flex h-20 w-16 items-center justify-center rounded-xl border border-border bg-surface-muted text-[2.25rem] font-semibold leading-[2.75rem] tracking-tight text-foreground"
+        className="flex h-[5.5rem] w-[4.25rem] items-center justify-center rounded-2xl border border-warning/15 bg-warning-muted/40 text-[2.5rem] font-semibold leading-none tracking-tight text-foreground shadow-micro"
         aria-live="polite"
         aria-label={ariaLabel}
       >
@@ -83,7 +83,7 @@ function DigitColumn({
       <button
         type="button"
         onClick={onDecrement}
-        className="rounded p-0.5 text-muted-foreground transition-colors hover:text-accent"
+        className="touch-target pressable flex items-center justify-center rounded-xl text-muted-foreground transition-premium hover:text-accent"
         aria-label={`Decrease ${ariaLabel}`}
       >
         <ChevronDown className="h-6 w-6" />
@@ -180,12 +180,86 @@ export function TimePicker({
     </div>
   );
 
+  const compactPicker = (
+    <div className="form-field-surface flex h-9 items-center gap-1.5 rounded-md border border-border px-2">
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={() => bumpHours(-1)}
+          className="flex h-6 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+          aria-label="Decrease hours"
+        >
+          <ChevronDown className="h-3 w-3" />
+        </button>
+        <span className="w-6 text-center text-sm font-semibold tabular-nums text-foreground">
+          {h12.toString().padStart(2, "0")}
+        </span>
+        <button
+          type="button"
+          onClick={() => bumpHours(1)}
+          className="flex h-6 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+          aria-label="Increase hours"
+        >
+          <ChevronUp className="h-3 w-3" />
+        </button>
+      </div>
+      <span className="text-sm font-medium text-muted-foreground">:</span>
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={() => bumpMinutes(-stepMinutes)}
+          className="flex h-6 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+          aria-label="Decrease minutes"
+        >
+          <ChevronDown className="h-3 w-3" />
+        </button>
+        <span className="w-6 text-center text-sm font-semibold tabular-nums text-foreground">
+          {minutes.toString().padStart(2, "0")}
+        </span>
+        <button
+          type="button"
+          onClick={() => bumpMinutes(stepMinutes)}
+          className="flex h-6 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+          aria-label="Increase minutes"
+        >
+          <ChevronUp className="h-3 w-3" />
+        </button>
+      </div>
+      <div className="ml-0.5 flex overflow-hidden rounded border border-border">
+        <button
+          type="button"
+          onClick={() => setPeriod("AM")}
+          className={cn(
+            "px-1.5 py-0.5 text-[10px] font-bold transition-colors",
+            period === "AM"
+              ? "bg-accent text-accent-foreground"
+              : "bg-surface-muted text-muted-foreground"
+          )}
+        >
+          AM
+        </button>
+        <button
+          type="button"
+          onClick={() => setPeriod("PM")}
+          className={cn(
+            "px-1.5 py-0.5 text-[10px] font-bold transition-colors",
+            period === "PM"
+              ? "bg-accent text-accent-foreground"
+              : "bg-surface-muted text-muted-foreground"
+          )}
+        >
+          PM
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className={cn("flex flex-col", className)}>
-      {label && variant !== "stitch" && (
+      {label && (
         <span className="mb-1.5 text-sm font-medium text-foreground">{label}</span>
       )}
-      {stitchPicker}
+      {variant === "compact" ? compactPicker : stitchPicker}
       {error && <p className="text-xs text-error">{error}</p>}
     </div>
   );

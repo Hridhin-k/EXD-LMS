@@ -1,4 +1,4 @@
-import type { LateArrival, Profile } from "@/lib/types/database";
+import type { EmployeeSummary, LateArrival } from "@/lib/types/database";
 import { computeSpikeAlerts } from "@/lib/utils/spike-alerts";
 import { Card, CardBody } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AlertTriangle } from "lucide-react";
 
 type ArrivalWithEmployee = LateArrival & {
-  employee: Pick<Profile, "full_name" | "email" | "wing">;
+  employee: EmployeeSummary;
 };
 
 interface SpikeAlertsProps {
@@ -18,8 +18,8 @@ export function SpikeAlerts({ arrivals }: SpikeAlertsProps) {
 
   return (
     <Card
-      title="Spike Alerts"
-      description="Automated flags for unusual late arrival patterns"
+      title="Pattern alerts"
+      description="Flags employees with repeated late logs: 3+ times this month (critical), or 2+ times in the last 7 days (warning)"
     >
       <CardBody>
         {alerts.length === 0 ? (
@@ -42,9 +42,10 @@ export function SpikeAlerts({ arrivals }: SpikeAlertsProps) {
                   }`}
                 />
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-foreground">
-                    {alert.message}
+                  <p className="text-sm font-semibold text-foreground">
+                    {alert.name}
                   </p>
+                  <p className="mt-0.5 text-sm text-muted">{alert.message}</p>
                 </div>
                 <Badge
                   variant={alert.severity === "critical" ? "rejected" : "pending"}

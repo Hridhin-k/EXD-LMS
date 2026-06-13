@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { format } from "date-fns";
 import { getProfile } from "@/lib/auth/get-profile";
+import { isReviewer } from "@/lib/auth/permissions";
+import { revalidateAfterLateChange } from "@/lib/auth/revalidate-dashboards";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createLateArrival(input: {
@@ -24,6 +25,8 @@ export async function createLateArrival(input: {
     arrival_time: input.arrivalTime,
     reason: input.reason.trim(),
     status: "reported",
+    source: "self",
+    logged_by: profile.id,
   });
 
   if (error) {
@@ -33,31 +36,73 @@ export async function createLateArrival(input: {
     return { error: error.message };
   }
 
-  revalidatePath("/employee");
-  revalidatePath("/employee/late");
-  revalidatePath("/manager");
-  revalidatePath("/manager/late");
-  revalidatePath("/admin");
-
+  revalidateAfterLateChange();
   return { success: true };
 }
 
 export async function acknowledgeLateArrival(arrivalId: string) {
   const profile = await getProfile();
-  if (!profile || !["admin", "manager"].includes(profile.role)) {
-    return { error: "Unauthorized" };
+  if (!profile || !isReviewer(profile.role)) {
+    return { error: "You are not allowed to review late arrivals." };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("late_arrivals")
     .update({ status: "acknowledged" })
-    .eq("id", arrivalId);
+    .eq("id", arrivalId)
+    .eq("status", "reported")
+    .select("id")
+    .maybeSingle();
 
   if (error) return { error: error.message };
+  if (!updated) {
+    return {
+      error:
+        "This late log could not be updated. It may already be reviewed or you do not have permission.",
+    };
+  }
 
-  revalidatePath("/manager/late");
-  revalidatePath("/admin");
+  revalidateAfterLateChange();
+  return { success: true };
+}
 
+export async function markLateForMember(input: {
+  employeeId: string;
+  date: Date;
+  arrivalTime: string;
+  reason: string;
+}) {
+  const profile = await getProfile();
+  if (!profile || !isReviewer(profile.role)) {
+    return { error: "You are not allowed to mark late attendance for others." };
+  }
+
+  if (!input.reason.trim()) {
+    return { error: "Please provide a reason for the late arrival." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("late_arrivals").insert({
+    employee_id: input.employeeId,
+    date: format(input.date, "yyyy-MM-dd"),
+    arrival_time: input.arrivalTime,
+    reason: input.reason.trim(),
+    status: "reported",
+    source: "superior",
+    logged_by: profile.id,
+  });
+
+  if (error) {
+    if (error.code === "23505") {
+      return { error: "This employee already has a late entry for this date." };
+    }
+    if (error.code === "42501") {
+      return { error: "You do not have permission to mark late for this person." };
+    }
+    return { error: error.message };
+  }
+
+  revalidateAfterLateChange();
   return { success: true };
 }

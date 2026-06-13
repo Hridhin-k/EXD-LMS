@@ -16,7 +16,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-50 bg-foreground/40 backdrop-blur-[2px]",
+        "fixed inset-0 z-50 bg-foreground/40",
         "data-[state=open]:animate-backdrop-in data-[state=closed]:animate-fade-out data-[state=closed]:pointer-events-none",
         className
       )}
@@ -35,18 +35,16 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2",
-          "max-h-[min(90vh,720px)] overflow-y-auto rounded-xl border border-border bg-surface-elevated p-6 shadow-elevated",
-          "[&.max-h-none]:max-h-none [&.max-h-none]:overflow-visible",
-          "focus:outline-none",
+          "fixed left-1/2 top-1/2 z-50 flex max-h-[min(90vh,720px)] w-[min(calc(100vw-2rem),32rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-lg border border-border bg-surface-elevated p-6 shadow-elevated focus:outline-none",
           "data-[state=open]:animate-expand-in data-[state=closed]:animate-fade-out",
+          "[&.max-h-none]:max-h-none [&.max-h-none]:overflow-visible",
           className
         )}
         {...props}
       >
         {children}
         <DialogPrimitive.Close
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
@@ -61,10 +59,7 @@ function DialogHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn("mb-5 pr-8", className)}
-      {...props}
-    />
+    <div className={cn("mb-4 pr-8", className)} {...props} />
   );
 }
 
@@ -74,7 +69,10 @@ function DialogTitle({
 }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-lg font-semibold tracking-tight text-foreground", className)}
+      className={cn(
+        "text-lg font-semibold tracking-tight text-foreground",
+        className
+      )}
       {...props}
     />
   );

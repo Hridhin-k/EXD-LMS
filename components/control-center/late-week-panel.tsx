@@ -17,8 +17,11 @@ export function LateWeekPanel({ stats, teamSize }: LateWeekPanelProps) {
   return (
     <div className="rounded-xl border border-border bg-surface-elevated p-6 micro-shadow">
       <h2 className="text-base font-semibold text-foreground">
-        Late Arrival Monitoring
+        Late arrivals this week
       </h2>
+      <p className="mt-1 text-xs text-muted">
+        Bar width = % of active staff with a late log that day
+      </p>
       <div className="mt-5 space-y-4">
         {stats.map((day) => (
           <div key={day.label} className="flex items-center justify-between gap-3">
@@ -39,9 +42,9 @@ export function LateWeekPanel({ stats, teamSize }: LateWeekPanelProps) {
       </div>
       <div className="mt-6 border-t border-border-subtle pt-5">
         <p className="mb-4 text-sm text-muted-foreground">
-          Team size: <span className="font-semibold text-foreground">{teamSize}</span>
-          {" · "}
-          Target: maintain low daily late counts
+          Active staff: <span className="font-semibold text-foreground">{teamSize}</span>
+          {" "}
+          (employees & interns)
         </p>
         <ExportReportButton
           label="Download Analytics Report"

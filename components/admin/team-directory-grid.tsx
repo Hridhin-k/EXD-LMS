@@ -2,18 +2,20 @@
 
 import { useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import type { Profile } from "@/lib/types/database";
+import type { Profile, Team } from "@/lib/types/database";
 import { TeamMemberCard } from "@/components/admin/team-member-card";
 import { TeamMemberManageDialog } from "@/components/admin/team-member-manage-dialog";
 import { cn } from "@/lib/utils/cn";
 
 interface TeamDirectoryGridProps {
   users: Profile[];
+  teams: Team[];
   currentUserId: string;
 }
 
 export function TeamDirectoryGrid({
   users,
+  teams,
   currentUserId,
 }: TeamDirectoryGridProps) {
   const router = useRouter();
@@ -42,9 +44,14 @@ export function TeamDirectoryGrid({
     [router, searchParams]
   );
 
+  const teamById = useMemo(
+    () => new Map(teams.map((t) => [t.id, t.name])),
+    [teams]
+  );
+
   return (
     <>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {users.map((user, index) => (
           <div
             key={user.id}
@@ -54,12 +61,13 @@ export function TeamDirectoryGrid({
             <TeamMemberCard
               user={user}
               isCurrentUser={user.id === currentUserId}
+              teamName={user.team_id ? teamById.get(user.team_id) ?? null : null}
               onManage={
                 user.id === currentUserId
                   ? undefined
                   : () => setManageId(user.id)
               }
-              className="relative min-h-[17.5rem]"
+              className="relative min-h-[16rem]"
             />
           </div>
         ))}
@@ -68,6 +76,7 @@ export function TeamDirectoryGrid({
       {managingUser && (
         <TeamMemberManageDialog
           user={managingUser}
+          teams={teams}
           open
           onOpenChange={(open) => {
             if (!open) setManageId(null);

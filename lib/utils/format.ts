@@ -5,12 +5,14 @@ import {
   LATE_ARRIVAL_STATUSES,
   REQUEST_STATUSES,
   ROLES,
+  TEAM_TYPES,
 } from "@/lib/constants";
 import type {
-  CompanyWing,
+  Department,
   LateArrivalStatus,
   LeaveType,
   RequestStatus,
+  TeamType,
   UserRole,
 } from "@/lib/types/database";
 
@@ -29,9 +31,9 @@ export function formatTime(time: string) {
   return `${h12}:${m.toString().padStart(2, "0")} ${period}`;
 }
 
-export function departmentLabel(wing: CompanyWing | null | undefined) {
-  if (!wing) return "Organization-wide";
-  return DEPARTMENTS.find((d) => d.value === wing)?.label ?? wing;
+export function departmentLabel(department: Department | null | undefined) {
+  if (!department) return "Organization-wide";
+  return DEPARTMENTS.find((d) => d.value === department)?.label ?? department;
 }
 
 /** @deprecated Use departmentLabel */
@@ -39,6 +41,11 @@ export const wingLabel = departmentLabel;
 
 export function roleLabel(role: UserRole) {
   return ROLES.find((r) => r.value === role)?.label ?? role;
+}
+
+export function teamTypeLabel(type: TeamType | null | undefined) {
+  if (!type) return "—";
+  return TEAM_TYPES.find((t) => t.value === type)?.label ?? type;
 }
 
 export function leaveTypeLabel(type: LeaveType) {

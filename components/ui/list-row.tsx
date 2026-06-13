@@ -9,7 +9,7 @@ export function ListRow({ children, className }: ListRowProps) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-subtle bg-surface px-4 py-3 transition-premium hover:bg-surface-muted/60 hover:border-border",
+        "flex min-h-0 flex-wrap items-center justify-between gap-3 rounded-md border border-border-subtle bg-surface-elevated px-4 py-2.5 transition-colors hover:border-border hover:bg-surface-muted/40",
         className
       )}
     >

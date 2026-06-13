@@ -15,7 +15,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
   const department =
     profile.role === "admin"
       ? "Organization-wide"
-      : departmentLabel(profile.wing);
+      : departmentLabel(profile.department_id);
 
   return (
     <AuthProvider profile={profile}>
@@ -28,7 +28,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
             roleLabel={roleLabel(profile.role)}
             departmentLabel={department}
           />
-          <div className="flex min-w-0 flex-1 flex-col bg-background">
+          <div className="cinematic-canvas flex min-w-0 flex-1 flex-col">
             <div className="animate-page-enter flex-1">{children}</div>
           </div>
         </div>

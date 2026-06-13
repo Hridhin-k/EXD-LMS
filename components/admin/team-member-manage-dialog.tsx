@@ -6,7 +6,15 @@ import { Mail, Shield } from "lucide-react";
 import { getMemberAttendanceStats } from "@/lib/actions/member-stats";
 import { updateUser } from "@/lib/actions/users";
 import { DEPARTMENTS, ROLES } from "@/lib/constants";
-import type { CompanyWing, Profile, ProfileStatus, UserRole } from "@/lib/types/database";
+import type {
+  Department,
+  Profile,
+  ProfileStatus,
+  Team,
+  UserRole,
+} from "@/lib/types/database";
+
+const NO_TEAM = "__none__";
 import type { MemberAttendanceStats } from "@/lib/utils/member-attendance-stats";
 import {
   MemberAttendanceInsights,
@@ -24,6 +32,7 @@ import { Select } from "@/components/ui/select";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { departmentLabel, roleLabel } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
+import { toast } from "@/lib/utils/toast";
 
 const STATUSES = [
   { value: "active" as const, label: "Active" },
@@ -33,18 +42,20 @@ const STATUSES = [
 
 const STATUS_COLORS: Record<ProfileStatus, string> = {
   active: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  inactive: "bg-stone-100 text-stone-600 border-stone-200",
+  inactive: "bg-surface-muted text-muted border-border",
   suspended: "bg-red-100 text-red-800 border-red-200",
 };
 
 interface TeamMemberManageDialogProps {
   user: Profile;
+  teams: Team[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function TeamMemberManageDialog({
   user,
+  teams,
   open,
   onOpenChange,
 }: TeamMemberManageDialogProps) {
@@ -54,6 +65,14 @@ export function TeamMemberManageDialog({
   const [stats, setStats] = useState<MemberAttendanceStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
   const isAdmin = user.role === "admin";
+  const needsTeam = user.role === "team_lead";
+  const canAssignTeam =
+    user.role === "team_lead" ||
+    user.role === "employee" ||
+    user.role === "intern";
+  const departmentTeams = teams.filter(
+    (t) => t.department_id === user.department_id
+  );
 
   useEffect(() => {
     if (!open) {
@@ -81,8 +100,10 @@ export function TeamMemberManageDialog({
       const result = await updateUser(input);
       if (result?.error) {
         setError(result.error);
+        toast.error("Could not save changes", result.error);
         return;
       }
+      toast.success("Member updated");
       router.refresh();
     });
   }
@@ -90,7 +111,7 @@ export function TeamMemberManageDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-none max-w-[min(96vw,72rem)] overflow-visible p-0"
+        className="max-h-none overflow-visible p-0 sm:w-[min(calc(100vw-2rem),72rem)]"
         aria-describedby="manage-member-description"
       >
         <div className="border-b border-border bg-surface-elevated px-6 pb-5 pt-6">
@@ -117,9 +138,9 @@ export function TeamMemberManageDialog({
                   <span className="rounded-full border border-accent-container/25 bg-accent-container/10 px-2.5 py-0.5 text-xs font-bold text-accent-container">
                     {roleLabel(user.role)}
                   </span>
-                  {!isAdmin && user.wing && (
+                  {!isAdmin && user.department_id && (
                     <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-muted">
-                      {departmentLabel(user.wing)}
+                      {departmentLabel(user.department_id)}
                     </span>
                   )}
                   {isAdmin && (
@@ -177,15 +198,46 @@ export function TeamMemberManageDialog({
                 />
 
                 {!isAdmin ? (
-                  <Select
-                    label="Department"
-                    value={user.wing ?? "development"}
-                    options={DEPARTMENTS}
-                    onChange={(wing: CompanyWing) =>
-                      save({ userId: user.id, wing })
-                    }
-                    disabled={isPending}
-                  />
+                  <>
+                    <Select
+                      label="Department"
+                      value={user.department_id ?? "explaineddigital"}
+                      options={DEPARTMENTS}
+                      onChange={(departmentId: Department) =>
+                        save({ userId: user.id, departmentId })
+                      }
+                      disabled={isPending}
+                    />
+                    {canAssignTeam && (
+                      <Select
+                        label="Team"
+                        value={user.team_id ?? (needsTeam ? "" : NO_TEAM)}
+                        placeholder={
+                          departmentTeams.length
+                            ? needsTeam
+                              ? "Select team"
+                              : "Unassigned or select team"
+                            : "No teams in department"
+                        }
+                        options={[
+                          ...(!needsTeam
+                            ? [{ value: NO_TEAM, label: "Unassigned" }]
+                            : []),
+                          ...departmentTeams.map((t) => ({
+                            value: t.id,
+                            label: t.name,
+                          })),
+                        ]}
+                        onChange={(teamId: string) =>
+                          save({
+                            userId: user.id,
+                            teamId: teamId === NO_TEAM ? null : teamId,
+                          })
+                        }
+                        disabled={isPending || departmentTeams.length === 0}
+                      />
+                    )}
+                  </>
                 ) : (
                   <p className="rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-xs text-muted">
                     Admins are organization-wide and are not assigned to a

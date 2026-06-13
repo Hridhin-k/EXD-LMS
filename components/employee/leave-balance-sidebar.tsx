@@ -1,14 +1,16 @@
 import { Wallet } from "lucide-react";
 import type { LeaveBalance } from "@/lib/types/database";
+import { formatLeaveBalanceSummary } from "@/lib/utils/leave-balance";
+import { cn } from "@/lib/utils/cn";
 
 interface LeaveBalanceSidebarProps {
   balance: LeaveBalance;
 }
 
 const rows = [
-  { key: "annual" as const, label: "Annual Leave", bar: "bg-accent-muted" },
-  { key: "sick" as const, label: "Sick Leave", bar: "bg-surface-muted" },
-  { key: "casual" as const, label: "Casual Leave", bar: "bg-tertiary/30" },
+  { type: "annual" as const, label: "Annual Leave", bar: "bg-accent-container" },
+  { type: "sick" as const, label: "Sick Leave", bar: "bg-error" },
+  { type: "casual" as const, label: "Casual Leave", bar: "bg-tertiary" },
 ];
 
 export function LeaveBalanceSidebar({ balance }: LeaveBalanceSidebarProps) {
@@ -17,33 +19,40 @@ export function LeaveBalanceSidebar({ balance }: LeaveBalanceSidebarProps) {
       <div className="border-b border-border bg-accent-container/5 p-5">
         <h3 className="flex items-center gap-2 text-base font-semibold text-accent-container">
           <Wallet className="h-5 w-5" />
-          Current Balances
+          Leave balance
         </h3>
+        <p className="mt-1 text-xs text-muted">
+          Remaining days from your yearly allowance
+        </p>
       </div>
-      <div className="space-y-3 p-5">
-        {rows.map(({ key, label, bar }) => (
-          <div
-            key={key}
-            className="flex items-center justify-between rounded-lg border border-transparent p-3 transition-colors hover:border-border-subtle hover:bg-surface-muted"
-          >
-            <div className="flex items-center gap-3">
-              <div className={`h-8 w-1 rounded-full ${bar}`} />
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  {label}
-                </p>
-                <p className="text-lg font-semibold text-foreground">
-                  {balance[`${key}_left`]}
-                  <span className="ml-1 text-sm font-normal text-muted">days</span>
+      <div className="space-y-4 p-5">
+        {rows.map(({ type, label, bar }) => {
+          const summary = formatLeaveBalanceSummary(balance, type);
+          return (
+            <div key={type} className="space-y-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-sm font-medium text-foreground">{label}</p>
+                <p className="text-sm font-semibold tabular-nums text-foreground">
+                  {summary.remaining}
+                  <span className="font-normal text-muted"> / {summary.total}</span>
                 </p>
               </div>
+              <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
+                <div
+                  className={cn("h-full rounded-full transition-all", bar)}
+                  style={{ width: `${summary.usedPct}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted">
+                {summary.usedLabel} · {summary.remainingLabel}
+              </p>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="border-t border-border bg-surface-muted p-4 text-center">
         <p className="text-xs text-muted">
-          Balances update when leave requests are approved.
+          Pending requests do not reduce your balance until approved.
         </p>
       </div>
     </div>

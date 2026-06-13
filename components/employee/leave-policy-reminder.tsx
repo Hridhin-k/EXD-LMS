@@ -1,12 +1,12 @@
 export function LeavePolicyReminder() {
   return (
-    <div className="relative overflow-hidden rounded-xl bg-accent p-5 text-accent-foreground micro-shadow">
-      <div className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
-      <h4 className="relative text-base font-semibold">Policy Reminder</h4>
-      <p className="relative mt-2 text-sm leading-relaxed text-accent-muted">
-        Submit leave requests at least 48 hours in advance for short leaves and 2
-        weeks for longer absences.
-      </p>
+    <div className="rounded-xl border border-border bg-surface-elevated p-5">
+      <h4 className="text-sm font-semibold text-foreground">Before you request leave</h4>
+      <ul className="mt-3 space-y-2 text-sm text-muted">
+        <li>· Short leave (1–2 days): submit at least 48 hours ahead</li>
+        <li>· Longer absence: submit at least 2 weeks ahead</li>
+        <li>· Your balance only changes after a request is approved</li>
+      </ul>
     </div>
   );
 }

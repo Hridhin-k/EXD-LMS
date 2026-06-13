@@ -1,4 +1,4 @@
-import { Header } from "@/components/layout/header";
+import { PageShell } from "@/components/layout/page-shell";
 import { InviteForm } from "@/components/admin/invite-form";
 import { InvitationsTable } from "@/components/admin/invitations-table";
 import { getInvitations } from "@/lib/data/queries";
@@ -9,15 +9,12 @@ export default async function AdminInvitesPage() {
   const invitations = await getInvitations();
 
   return (
-    <>
-      <Header
-        title="Invitations"
-        description="Invite team members by email with role and department assignment"
-      />
-      <div className="space-y-8 p-6 lg:p-8">
-        <InviteForm />
-        <InvitationsTable invitations={invitations} />
-      </div>
-    </>
+    <PageShell
+      title="Invitations"
+      description="Invite team members by email with role and department assignment."
+    >
+      <InviteForm />
+      <InvitationsTable invitations={invitations} />
+    </PageShell>
   );
 }

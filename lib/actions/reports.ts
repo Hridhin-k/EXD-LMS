@@ -36,14 +36,16 @@ export async function generateAttendanceReport() {
 
   const scopedArrivals =
     profile.role === "manager"
-      ? arrivals.filter((a) => a.employee.wing === profile.wing)
+      ? arrivals.filter(
+          (a) => a.employee.department_id === profile.department_id
+        )
       : arrivals;
 
   const scopedLeaves =
     profile.role === "manager"
       ? leaves.filter((l) => {
           const emp = profiles.find((p) => p.id === l.employee_id);
-          return emp?.wing === profile.wing;
+          return emp?.department_id === profile.department_id;
         })
       : leaves;
 
@@ -54,7 +56,7 @@ export async function generateAttendanceReport() {
   const lines: string[] = [
     "Attendance & Leave Report",
     `Generated,${generatedAt}`,
-    `Scope,${profile.role === "admin" ? "Organization-wide" : departmentLabel(profile.wing)}`,
+    `Scope,${profile.role === "admin" ? "Organization-wide" : departmentLabel(profile.department_id)}`,
     "",
     "=== Late Arrivals ===",
     "Employee,Email,Department,Date,Arrival Time,Reason,Status",
@@ -65,7 +67,7 @@ export async function generateAttendanceReport() {
       [
         escapeCsv(a.employee.full_name),
         escapeCsv(a.employee.email),
-        escapeCsv(departmentLabel(a.employee.wing)),
+        escapeCsv(departmentLabel(a.employee.department_id)),
         escapeCsv(a.date),
         escapeCsv(a.arrival_time),
         escapeCsv(a.reason),
@@ -84,7 +86,9 @@ export async function generateAttendanceReport() {
     lines.push(
       [
         escapeCsv(emp?.full_name),
-        escapeCsv(emp?.wing ? departmentLabel(emp.wing) : ""),
+        escapeCsv(
+          emp?.department_id ? departmentLabel(emp.department_id) : ""
+        ),
         escapeCsv(leaveTypeLabel(l.leave_type)),
         escapeCsv(l.start_date),
         escapeCsv(l.end_date),

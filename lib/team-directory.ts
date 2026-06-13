@@ -1,7 +1,8 @@
 import { DEPARTMENTS, ROLES } from "@/lib/constants";
-import type { CompanyWing, UserRole } from "@/lib/types/database";
+import type { Department, UserRole } from "@/lib/types/database";
+
 export type TeamDirectorySort = "name-asc" | "role-leadership" | "newest";
-export type TeamDirectoryDepartment = CompanyWing | "all";
+export type TeamDirectoryDepartment = Department | "all";
 
 export interface TeamDirectoryParams {
   q?: string;
@@ -9,12 +10,7 @@ export interface TeamDirectoryParams {
   sort: TeamDirectorySort;
 }
 
-export const ROLE_RANK: Record<UserRole, number> = {
-  admin: 0,
-  manager: 1,
-  employee: 2,
-  intern: 3,
-};
+export { ROLE_RANK } from "@/lib/constants";
 
 export function parseTeamDirectorySearchParams(raw: {
   q?: string;
@@ -22,7 +18,8 @@ export function parseTeamDirectorySearchParams(raw: {
   sort?: string;
 }): TeamDirectoryParams {
   const department: TeamDirectoryDepartment =
-    raw.department === "development" || raw.department === "marketing"
+    raw.department === "explaineddigital" ||
+    raw.department === "the_better_agency"
       ? raw.department
       : "all";
 
@@ -56,7 +53,7 @@ export function matchingRolesForQuery(q: string): UserRole[] {
   ).map((r) => r.value);
 }
 
-export function matchingDepartmentsForQuery(q: string): CompanyWing[] {
+export function matchingDepartmentsForQuery(q: string): Department[] {
   const lower = q.toLowerCase();
   return DEPARTMENTS.filter(
     (d) =>
@@ -64,19 +61,15 @@ export function matchingDepartmentsForQuery(q: string): CompanyWing[] {
   ).map((d) => d.value);
 }
 
-/** Build Supabase .or() filter clauses for text search (name, email, role, department). */
 export function buildProfileSearchOrFilter(q: string): string {
   const term = `%${q.replace(/[%_]/g, "")}%`;
-  const clauses = [
-    `full_name.ilike.${term}`,
-    `email.ilike.${term}`,
-  ];
+  const clauses = [`full_name.ilike.${term}`, `email.ilike.${term}`];
 
   for (const role of matchingRolesForQuery(q)) {
     clauses.push(`role.eq.${role}`);
   }
-  for (const wing of matchingDepartmentsForQuery(q)) {
-    clauses.push(`wing.eq.${wing}`);
+  for (const dept of matchingDepartmentsForQuery(q)) {
+    clauses.push(`department_id.eq.${dept}`);
   }
 
   return clauses.join(",");

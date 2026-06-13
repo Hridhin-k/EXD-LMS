@@ -155,14 +155,14 @@ export function DateRangePicker({
               onMouseEnter={() => value.from && !value.to && setHoverDate(day)}
               onMouseLeave={() => setHoverDate(null)}
               className={cn(
-                "mx-auto flex h-10 w-10 items-center justify-center text-sm transition-colors",
+                "mx-auto flex h-11 w-11 items-center justify-center rounded-xl text-base transition-premium pressable",
                 outsideMonth && "text-muted-foreground/40",
                 isStart &&
                   "rounded-lg bg-accent font-bold text-accent-foreground",
                 isEnd &&
                   "rounded-lg bg-accent font-bold text-accent-foreground",
                 inMiddle &&
-                  "bg-accent-container/10 font-medium text-accent-container",
+                  "bg-accent-muted/60 font-medium text-accent-container",
                 !inRange &&
                   !isStart &&
                   !isEnd &&

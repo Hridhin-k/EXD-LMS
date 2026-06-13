@@ -1,46 +1,61 @@
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardBody } from "@/components/ui/card";
-
-interface DeptMetrics {
-  headcount: number;
-  interns: number;
-  employees: number;
-  leavesThisMonth: number;
-  approvedLeaves: number;
-  lateArrivals: number;
-  pendingApprovals: number;
-}
+import type { DepartmentMetrics } from "@/lib/data/queries";
+import {
+  formatRoleBreakdown,
+  headcountFromRoles,
+} from "@/lib/utils/role-counts";
 
 interface DepartmentOversightProps {
-  development: DeptMetrics;
-  marketing: DeptMetrics;
+  explaineddigital: DepartmentMetrics;
+  theBetterAgency: DepartmentMetrics;
 }
 
 function DepartmentCard({
   name,
   metrics,
+  tint,
 }: {
   name: string;
-  metrics: DeptMetrics;
+  metrics: DepartmentMetrics;
+  tint: "accent" | "warning";
 }) {
+  const headcount = headcountFromRoles(metrics);
+
   return (
-    <Card title={name} description="Department performance this month">
+    <Card
+      title={name}
+      description="Active department members · monthly leave and late activity"
+      tint={tint}
+    >
       <CardBody>
         <div className="grid gap-3 sm:grid-cols-2">
-          <StatCard label="Headcount" value={metrics.headcount} />
+          <StatCard
+            label="Headcount"
+            value={headcount}
+            hint="Managers, team leads, employees, and interns"
+            accent="info"
+          />
           <StatCard
             label="Pending Approvals"
             value={metrics.pendingApprovals}
+            accent="warning"
           />
           <StatCard
-            label="Leaves"
+            label="Leave requests"
             value={metrics.leavesThisMonth}
-            hint={`${metrics.approvedLeaves} approved`}
+            hint={`${metrics.approvedLeaves} approved this month`}
+            accent="success"
           />
-          <StatCard label="Late Arrivals" value={metrics.lateArrivals} />
+          <StatCard
+            label="Late logs"
+            value={metrics.lateArrivals}
+            hint="entries this month"
+            accent="rose"
+          />
         </div>
         <p className="mt-4 text-xs text-muted-foreground">
-          {metrics.employees} employees · {metrics.interns} interns
+          {formatRoleBreakdown(metrics)}
         </p>
       </CardBody>
     </Card>
@@ -48,13 +63,21 @@ function DepartmentCard({
 }
 
 export function DepartmentOversight({
-  development,
-  marketing,
+  explaineddigital,
+  theBetterAgency,
 }: DepartmentOversightProps) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <DepartmentCard name="Development" metrics={development} />
-      <DepartmentCard name="Marketing" metrics={marketing} />
+      <DepartmentCard
+        name="Explained Digital"
+        metrics={explaineddigital}
+        tint="accent"
+      />
+      <DepartmentCard
+        name="The Better Agency"
+        metrics={theBetterAgency}
+        tint="warning"
+      />
     </div>
   );
 }
