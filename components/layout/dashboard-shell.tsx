@@ -3,6 +3,7 @@
 import type { Profile } from "@/lib/types/database";
 import { departmentLabel, roleLabel } from "@/lib/utils/format";
 import { AuthProvider } from "@/contexts/auth-context";
+import { FloatingFeedbackButton } from "./floating-feedback-button";
 import { ShellProvider } from "./shell-context";
 import { Sidebar } from "./sidebar";
 
@@ -31,6 +32,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
           <div className="cinematic-canvas flex min-w-0 flex-1 flex-col">
             <div className="animate-page-enter flex-1">{children}</div>
           </div>
+          <FloatingFeedbackButton />
         </div>
       </ShellProvider>
     </AuthProvider>

@@ -26,6 +26,10 @@ export const DEPARTMENT_ROLES = [
 export const MANAGER_LEAD_EXCLUSIVE_MESSAGE =
   "The same person cannot be both manager and team lead of a team.";
 
+/** Google Sheet (or Form) URL for UAT feedback — set NEXT_PUBLIC_FEEDBACK_SHEET_URL */
+export const FEEDBACK_SHEET_URL =
+  process.env.NEXT_PUBLIC_FEEDBACK_SHEET_URL ?? "";
+
 export const LEAVE_TYPES = [
   { value: "casual" as const, label: "Casual Leave" },
   { value: "sick" as const, label: "Sick Leave" },
