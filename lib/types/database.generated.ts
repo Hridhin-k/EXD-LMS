@@ -272,6 +272,7 @@ export type Database = {
           full_name: string
           id: string
           mobile_number: string | null
+          preferred_theme: "light" | "dark"
           role: Database["public"]["Enums"]["user_role"]
           status: Database["public"]["Enums"]["profile_status"]
           team_id: string | null
@@ -288,6 +289,7 @@ export type Database = {
           full_name?: string
           id: string
           mobile_number?: string | null
+          preferred_theme?: "light" | "dark"
           role?: Database["public"]["Enums"]["user_role"]
           status?: Database["public"]["Enums"]["profile_status"]
           team_id?: string | null
@@ -304,6 +306,7 @@ export type Database = {
           full_name?: string
           id?: string
           mobile_number?: string | null
+          preferred_theme?: "light" | "dark"
           role?: Database["public"]["Enums"]["user_role"]
           status?: Database["public"]["Enums"]["profile_status"]
           team_id?: string | null

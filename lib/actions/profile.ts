@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getProfile } from "@/lib/auth/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_DASHBOARD_PATHS } from "@/lib/constants";
+import type { ThemeMode } from "@/lib/theme/constants";
 import { avatarFromUserMetadata } from "@/lib/utils/avatar";
 
 export interface UpdateProfileInput {
@@ -58,6 +59,29 @@ export async function updateProfile(input: UpdateProfileInput) {
   revalidatePath(base);
   revalidatePath(`${base}/profile`);
   revalidatePath("/admin/users");
+
+  return { success: true };
+}
+
+export async function updateThemePreference(theme: ThemeMode) {
+  const profile = await getProfile();
+  if (!profile) return { error: "Not authenticated" };
+
+  if (theme !== "light" && theme !== "dark") {
+    return { error: "Invalid theme preference." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ preferred_theme: theme })
+    .eq("id", profile.id);
+
+  if (error) return { error: error.message };
+
+  const base = ROLE_DASHBOARD_PATHS[profile.role];
+  revalidatePath(base);
+  revalidatePath(`${base}/profile`);
 
   return { success: true };
 }

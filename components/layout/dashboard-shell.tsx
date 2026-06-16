@@ -3,6 +3,7 @@
 import type { Profile } from "@/lib/types/database";
 import { departmentLabel, roleLabel } from "@/lib/utils/format";
 import { AuthProvider } from "@/contexts/auth-context";
+import { ThemePreferenceSync } from "@/components/theme/theme-preference-sync";
 import { FloatingFeedbackButton } from "./floating-feedback-button";
 import { ShellProvider } from "./shell-context";
 import { Sidebar } from "./sidebar";
@@ -20,6 +21,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
 
   return (
     <AuthProvider profile={profile}>
+      <ThemePreferenceSync preferredTheme={profile.preferred_theme} />
       <ShellProvider>
         <div className="flex min-h-screen bg-surface">
           <Sidebar

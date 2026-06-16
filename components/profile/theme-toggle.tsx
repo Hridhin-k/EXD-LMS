@@ -1,7 +1,9 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/contexts/theme-context";
+import { updateThemePreference } from "@/lib/actions/profile";
 import type { ThemeMode } from "@/lib/theme/constants";
 import { cn } from "@/lib/utils/cn";
 
@@ -27,6 +29,24 @@ const OPTIONS: Array<{
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function handleThemeChange(nextTheme: ThemeMode) {
+    if (nextTheme === theme || isPending) return;
+
+    const previousTheme = theme;
+    setError(null);
+    setTheme(nextTheme);
+
+    startTransition(async () => {
+      const result = await updateThemePreference(nextTheme);
+      if (result.error) {
+        setTheme(previousTheme);
+        setError(result.error);
+      }
+    });
+  }
 
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-surface-elevated micro-shadow">
@@ -43,9 +63,10 @@ export function ThemeToggle() {
             <button
               key={value}
               type="button"
-              onClick={() => setTheme(value)}
+              onClick={() => handleThemeChange(value)}
+              disabled={isPending}
               className={cn(
-                "flex flex-col items-start gap-2 rounded-lg border px-3 py-3 text-left transition-colors",
+                "flex flex-col items-start gap-2 rounded-lg border px-3 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-70",
                 active
                   ? "border-accent-container/40 bg-accent-muted/50 ring-1 ring-accent-container/25"
                   : "border-border-subtle bg-surface-muted/40 hover:border-border hover:bg-surface-muted"
@@ -74,6 +95,11 @@ export function ThemeToggle() {
           );
         })}
       </div>
+      {error && (
+        <p className="border-t border-border px-4 py-2 text-xs text-error">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
