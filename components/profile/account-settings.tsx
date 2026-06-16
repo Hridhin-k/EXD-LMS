@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { ThemeToggle } from "@/components/profile/theme-toggle";
 import { departmentLabel, roleLabel } from "@/lib/utils/format";
 
 function GoogleIcon() {
@@ -195,12 +196,12 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
         </section>
 
         {error && (
-          <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">
+          <p className="rounded-lg bg-error-muted px-4 py-2.5 text-sm text-error">
             {error}
           </p>
         )}
         {success && (
-          <p className="rounded-lg bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+          <p className="rounded-lg bg-success-muted px-4 py-2.5 text-sm text-success">
             Profile updated successfully.
           </p>
         )}
@@ -211,6 +212,8 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       </form>
 
       <aside className="space-y-4">
+        <ThemeToggle />
+
         <section className="rounded-xl border border-border bg-surface-elevated p-4 micro-shadow">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface-muted">

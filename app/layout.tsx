@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
+import { ThemeInitScript } from "@/components/theme/theme-init-script";
 import { Toaster } from "@/components/ui/toaster";
+import { ThemeProvider } from "@/contexts/theme-context";
 import "./globals.css";
 
 const inter = Inter({
@@ -40,10 +42,16 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-surface text-foreground">
-        {children}
-        <Toaster />
+      <head>
+        <ThemeInitScript />
+      </head>
+      <body className="min-h-full bg-surface text-foreground transition-colors duration-300">
+        <ThemeProvider>
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );
