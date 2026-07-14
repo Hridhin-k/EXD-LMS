@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getProfile } from "@/lib/auth/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { Department, UserRole } from "@/lib/types/database";
+import { emailValidationMessage, normalizeEmail } from "@/lib/utils/email";
 
 export async function sendInvitation(input: {
   email: string;
@@ -16,10 +17,9 @@ export async function sendInvitation(input: {
     return { error: "Unauthorized" };
   }
 
-  const email = input.email.trim().toLowerCase();
-  if (!email || !email.includes("@")) {
-    return { error: "Please enter a valid email address." };
-  }
+  const email = normalizeEmail(input.email);
+  const emailError = emailValidationMessage(email);
+  if (emailError) return { error: emailError };
 
   const departmentId =
     input.role === "admin" ? null : input.departmentId ?? null;

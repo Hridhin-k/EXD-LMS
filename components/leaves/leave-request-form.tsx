@@ -36,16 +36,19 @@ export function LeaveRequestForm({
     e.preventDefault();
     setError(null);
 
-    if (!dateRange.from || !dateRange.to) {
-      setError("Please select a complete date range.");
+    if (!dateRange.from) {
+      setError("Please select a leave date.");
       return;
     }
+
+    const startDate = dateRange.from;
+    const endDate = dateRange.to ?? startDate;
 
     startTransition(async () => {
       const result = await createLeaveRequest({
         leaveType,
-        startDate: dateRange.from!,
-        endDate: dateRange.to!,
+        startDate,
+        endDate,
         reason,
       });
 

@@ -23,7 +23,9 @@ export type Profile = Tables<"profiles">;
 export type Invitation = Tables<"invitations">;
 export type Team = Tables<"teams">;
 
-export type TeamPerson = Pick<Profile, "id" | "full_name" | "email" | "role">;
+export type TeamPerson = Pick<Profile, "id" | "full_name" | "email" | "role"> & {
+  department_id?: Profile["department_id"];
+};
 
 export type AssignableTeamMember = TeamPerson & {
   team_id: string | null;

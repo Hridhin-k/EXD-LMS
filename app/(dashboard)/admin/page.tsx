@@ -35,7 +35,9 @@ export default async function AdminDashboardPage() {
     analytics.approvedLeavesThisMonth,
     analytics.totalLeavesThisMonth
   );
-  const weeklyStats = getWeeklyLateStats(lateArrivals, analytics.totalStaff);
+  const weeklyStats = getWeeklyLateStats(lateArrivals, analytics.totalStaff, {
+    includeSaturday: true,
+  });
 
   return (
     <>
@@ -78,12 +80,16 @@ export default async function AdminDashboardPage() {
           ]}
         />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-8">
             <ApprovalQueuePanel
               requests={pending.slice(0, 5)}
               viewAllHref="/admin/approvals"
               subtitle="Pending requests across all departments."
+            />
+            <DepartmentOversight
+              explaineddigital={analytics.departmentMetrics.explaineddigital}
+              theBetterAgency={analytics.departmentMetrics.the_better_agency}
             />
           </div>
           <div className="space-y-6 lg:col-span-4">
@@ -91,11 +97,6 @@ export default async function AdminDashboardPage() {
             <InvitePanel />
           </div>
         </div>
-
-        <DepartmentOversight
-          explaineddigital={analytics.departmentMetrics.explaineddigital}
-          theBetterAgency={analytics.departmentMetrics.the_better_agency}
-        />
 
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="secondary" size="sm">

@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { X } from "lucide-react";
 import { sendInvitation } from "@/lib/actions/invitations";
-import { fetchTeamFormOptions } from "@/lib/actions/team-options";
+import { fetchInviteTeamOptions } from "@/lib/actions/team-options";
 import { DEPARTMENTS, ROLES } from "@/lib/constants";
 import type { Department, Team, UserRole } from "@/lib/types/database";
+import { emailValidationMessage } from "@/lib/utils/email";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Card, CardBody } from "@/components/ui/card";
+
+const SUCCESS_ALERT_DURATION_MS = 5000;
 
 export function InviteForm() {
   const [isPending, startTransition] = useTransition();
@@ -17,6 +21,9 @@ export function InviteForm() {
   const [department, setDepartment] = useState<Department>("explaineddigital");
   const [teamId, setTeamId] = useState("");
   const [teams, setTeams] = useState<Team[]>([]);
+  const [teamsByDepartment, setTeamsByDepartment] = useState<
+    Partial<Record<Department, Team[]>>
+  >({});
   const [loadingTeams, setLoadingTeams] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -24,6 +31,7 @@ export function InviteForm() {
   const needsDepartment = role !== "admin";
   const needsTeam =
     role === "team_lead" || role === "employee" || role === "intern";
+  const emailError = email ? emailValidationMessage(email) : null;
 
   useEffect(() => {
     if (!needsDepartment) {
@@ -32,12 +40,24 @@ export function InviteForm() {
       return;
     }
 
+    const cachedTeams = teamsByDepartment[department];
+    if (cachedTeams) {
+      setTeams(cachedTeams);
+      setTeamId(cachedTeams[0]?.id ?? "");
+      setLoadingTeams(false);
+      return;
+    }
+
     let cancelled = false;
     setLoadingTeams(true);
 
-    fetchTeamFormOptions(department).then((options) => {
+    fetchInviteTeamOptions(department).then((options) => {
       if (cancelled) return;
       setTeams(options.teams);
+      setTeamsByDepartment((current) => ({
+        ...current,
+        [department]: options.teams,
+      }));
       setTeamId(options.teams[0]?.id ?? "");
       setLoadingTeams(false);
     });
@@ -45,7 +65,17 @@ export function InviteForm() {
     return () => {
       cancelled = true;
     };
-  }, [department, needsDepartment]);
+  }, [department, needsDepartment, teamsByDepartment]);
+
+  useEffect(() => {
+    if (!success) return;
+
+    const timer = window.setTimeout(() => {
+      setSuccess(false);
+    }, SUCCESS_ALERT_DURATION_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [success]);
 
   function handleRoleChange(newRole: UserRole) {
     setRole(newRole);
@@ -59,6 +89,12 @@ export function InviteForm() {
     e.preventDefault();
     setError(null);
     setSuccess(false);
+
+    const nextEmailError = emailValidationMessage(email);
+    if (nextEmailError) {
+      setError(nextEmailError);
+      return;
+    }
 
     startTransition(async () => {
       const result = await sendInvitation({
@@ -92,7 +128,12 @@ export function InviteForm() {
               type="email"
               placeholder="colleague@company.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError(null);
+                setSuccess(false);
+              }}
+              error={emailError ?? undefined}
               required
             />
           </div>
@@ -146,15 +187,27 @@ export function InviteForm() {
             </p>
           )}
           {success && (
-            <p className="sm:col-span-2 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              Invitation sent. They can sign in with Google.
-            </p>
+            <div
+              className="sm:col-span-2 flex items-center justify-between gap-3 rounded-lg bg-success-muted px-4 py-3 text-sm text-success"
+              role="status"
+            >
+              <span>Invitation sent. They can sign in with Google.</span>
+              <button
+                type="button"
+                onClick={() => setSuccess(false)}
+                className="rounded-md p-1 text-success transition-colors hover:bg-success/10 focus:outline-none focus:ring-2 focus:ring-success/30"
+                aria-label="Dismiss success message"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           )}
           <div className="sm:col-span-2">
             <Button
               type="submit"
               disabled={
                 isPending ||
+                !!emailError ||
                 (needsTeam && needsDepartment && (!teamId || teams.length === 0))
               }
             >

@@ -30,6 +30,12 @@ interface NavItem {
   icon: LucideIcon;
 }
 
+function isActiveNavItem(pathname: string, itemHref: string) {
+  if (pathname === itemHref) return true;
+  const isDashboardRoot = !itemHref.slice(1).includes("/");
+  return !isDashboardRoot && pathname.startsWith(`${itemHref}/`);
+}
+
 const EMPLOYEE_NAV: NavItem[] = [
   { href: "/employee", label: "Dashboard", icon: LayoutDashboard },
   { href: "/employee/leaves", label: "Leave Requests", icon: CalendarDays },
@@ -140,8 +146,7 @@ export function Sidebar({
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {items.map((item) => {
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = isActiveNavItem(pathname, item.href);
             const Icon = item.icon;
             return (
               <Link

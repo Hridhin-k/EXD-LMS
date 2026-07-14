@@ -52,6 +52,22 @@ export async function fetchTeamFormOptions(departmentId: Department) {
   }
 }
 
+export async function fetchInviteTeamOptions(departmentId: Department) {
+  const profile = await getProfile();
+  if (!profile || profile.role !== "admin") {
+    return { teams: [], error: "Unauthorized" };
+  }
+
+  try {
+    const teams = await getTeams(departmentId);
+    return { teams };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Could not load teams.";
+    return { teams: [], error: message };
+  }
+}
+
 export async function fetchTeamManageOptions(
   departmentId: Department,
   teamId: string,

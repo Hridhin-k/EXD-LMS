@@ -5,6 +5,8 @@ import { getProfile } from "@/lib/auth/get-profile";
 import { isReviewer } from "@/lib/auth/permissions";
 import { revalidateAfterLateChange } from "@/lib/auth/revalidate-dashboards";
 import { createClient } from "@/lib/supabase/server";
+import { formatTime } from "@/lib/utils/format";
+import { getDepartmentWorkStartTime } from "@/lib/utils/work-hours";
 
 export async function createLateArrival(input: {
   date: Date;
@@ -16,6 +18,13 @@ export async function createLateArrival(input: {
 
   if (!input.reason.trim()) {
     return { error: "Please provide a reason for your late arrival." };
+  }
+
+  const workStartTime = getDepartmentWorkStartTime(profile.department_id);
+  if (input.arrivalTime < workStartTime) {
+    return {
+      error: `Arrival time must be ${formatTime(workStartTime)} or later for your department.`,
+    };
   }
 
   const supabase = await createClient();
@@ -51,6 +60,7 @@ export async function acknowledgeLateArrival(arrivalId: string) {
     .from("late_arrivals")
     .update({ status: "acknowledged" })
     .eq("id", arrivalId)
+    .eq("source", "self")
     .eq("status", "reported")
     .select("id")
     .maybeSingle();
@@ -59,7 +69,7 @@ export async function acknowledgeLateArrival(arrivalId: string) {
   if (!updated) {
     return {
       error:
-        "This late log could not be updated. It may already be reviewed or you do not have permission.",
+        "This late log could not be updated. It may already be reviewed, reviewer-created, or you do not have permission.",
     };
   }
 
@@ -83,12 +93,25 @@ export async function markLateForMember(input: {
   }
 
   const supabase = await createClient();
+  const { data: employee } = await supabase
+    .from("profiles")
+    .select("department_id")
+    .eq("id", input.employeeId)
+    .maybeSingle();
+
+  const workStartTime = getDepartmentWorkStartTime(employee?.department_id);
+  if (input.arrivalTime < workStartTime) {
+    return {
+      error: `Arrival time must be ${formatTime(workStartTime)} or later for this employee's department.`,
+    };
+  }
+
   const { error } = await supabase.from("late_arrivals").insert({
     employee_id: input.employeeId,
     date: format(input.date, "yyyy-MM-dd"),
     arrival_time: input.arrivalTime,
     reason: input.reason.trim(),
-    status: "reported",
+    status: "acknowledged",
     source: "superior",
     logged_by: profile.id,
   });

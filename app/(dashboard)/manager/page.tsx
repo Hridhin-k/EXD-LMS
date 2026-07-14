@@ -25,6 +25,7 @@ import { getSelfServicePaths } from "@/lib/utils/self-service-paths";
 import {
   computeApprovalRate,
   countLateArrivalsOnDate,
+  departmentIncludesSaturday,
   getWeeklyLateStats,
 } from "@/lib/utils/late-stats";
 import { CalendarOff, Clock, TrendingUp, Users } from "lucide-react";
@@ -59,7 +60,9 @@ export default async function ManagerDashboardPage() {
     metrics.approvedLeaves,
     metrics.leavesThisMonth
   );
-  const weeklyStats = getWeeklyLateStats(lateArrivals, metrics.headcount);
+  const weeklyStats = getWeeklyLateStats(lateArrivals, metrics.headcount, {
+    includeSaturday: departmentIncludesSaturday(profile.department_id),
+  });
 
   const headcountHint = formatScopeBreakdown(metrics);
 

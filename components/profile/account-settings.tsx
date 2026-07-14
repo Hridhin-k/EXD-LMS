@@ -11,6 +11,8 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { ThemeToggle } from "@/components/profile/theme-toggle";
 import { departmentLabel, roleLabel } from "@/lib/utils/format";
 
+const MAX_CONTACT_DIGITS = 10;
+
 function GoogleIcon() {
   return (
     <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
@@ -73,6 +75,10 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  function contactNumberValue(value: string) {
+    return value.replace(/\D/g, "").slice(0, MAX_CONTACT_DIGITS);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -140,9 +146,12 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
             <Input
               label="Mobile Number"
               type="tel"
-              placeholder="+1 555 000 0000"
+              placeholder="10 digit mobile number"
               value={mobileNumber}
-              onChange={(e) => setMobileNumber(e.target.value)}
+              onChange={(e) => setMobileNumber(contactNumberValue(e.target.value))}
+              maxLength={MAX_CONTACT_DIGITS}
+              inputMode="numeric"
+              pattern="[0-9]{0,10}"
             />
             <ReadOnlyField
               label="Email Address"
@@ -188,9 +197,14 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
             <Input
               label="Contact Phone"
               type="tel"
-              placeholder="+1 555 000 0000"
+              placeholder="10 digit contact number"
               value={emergencyContactPhone}
-              onChange={(e) => setEmergencyContactPhone(e.target.value)}
+              onChange={(e) =>
+                setEmergencyContactPhone(contactNumberValue(e.target.value))
+              }
+              maxLength={MAX_CONTACT_DIGITS}
+              inputMode="numeric"
+              pattern="[0-9]{0,10}"
             />
           </div>
         </section>

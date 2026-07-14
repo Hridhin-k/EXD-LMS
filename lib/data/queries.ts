@@ -421,7 +421,7 @@ export async function getTeamRoster(teamId: string): Promise<TeamPerson[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role")
+      .select("id, full_name, email, role, department_id")
     .eq("team_id", teamId)
     .in("role", ["employee", "intern"])
     .eq("status", "active")
@@ -448,7 +448,7 @@ export async function getMarkLateEligibleMembers(
     const supabase = await createClient();
     const { data } = await supabase
       .from("profiles")
-      .select("id, full_name, email, role")
+      .select("id, full_name, email, role, department_id")
       .in("role", ["manager", "team_lead", "employee", "intern"])
       .eq("status", "active")
       .neq("id", profile.id)
@@ -469,7 +469,7 @@ export async function getMarkLateEligibleMembers(
     const supabase = await createClient();
     const { data } = await supabase
       .from("profiles")
-      .select("id, full_name, email, role")
+      .select("id, full_name, email, role, department_id")
       .in("team_id", teamIds)
       .in("role", ["employee", "intern", "team_lead"])
       .eq("status", "active")
@@ -582,6 +582,7 @@ function toTeamPerson(profile: Profile): TeamPerson {
     full_name: profile.full_name,
     email: profile.email,
     role: profile.role,
+    department_id: profile.department_id,
   };
 }
 

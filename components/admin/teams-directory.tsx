@@ -77,7 +77,7 @@ export function TeamsDirectory({ teams }: TeamsDirectoryProps) {
           className="shrink-0 gap-1.5"
           onClick={() => setShowCreate((v) => !v)}
         >
-          <Plus className="h-4 w-4" />
+          {!showCreate && <Plus className="h-4 w-4" />}
           {showCreate ? "Close" : "New team"}
         </Button>
       </div>

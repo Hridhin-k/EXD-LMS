@@ -1,5 +1,6 @@
 import type { LateArrival } from "@/lib/types/database";
-import { OFFICE_START_TIME } from "@/lib/constants";
+import type { Department } from "@/lib/types/database";
+import { getDepartmentWorkStartTime } from "@/lib/utils/work-hours";
 import {
   format,
   startOfWeek,
@@ -16,13 +17,25 @@ export interface WeeklyLateStat {
   pct: number;
 }
 
+interface WeeklyLateStatsOptions {
+  includeSaturday?: boolean;
+}
+
+export function departmentIncludesSaturday(department?: Department | null) {
+  return department === "the_better_agency";
+}
+
 export function getWeeklyLateStats(
   arrivals: LateArrival[],
-  teamSize: number
+  teamSize: number,
+  options: WeeklyLateStatsOptions = {}
 ): WeeklyLateStat[] {
   const now = new Date();
   const weekStart = startOfWeek(now, { weekStartsOn: 1 });
-  const days = Array.from({ length: 5 }, (_, i) => addDays(weekStart, i));
+  const workingDayCount = options.includeSaturday ? 6 : 5;
+  const days = Array.from({ length: workingDayCount }, (_, i) =>
+    addDays(weekStart, i)
+  );
 
   return days.map((day) => {
     const count = arrivals.filter((a) =>
@@ -58,12 +71,18 @@ export function parseTimeToMinutes(time: string): number {
   return h * 60 + (m ?? 0);
 }
 
-function officeStartMinutes() {
-  return parseTimeToMinutes(OFFICE_START_TIME);
+function officeStartMinutes(department?: Department | null) {
+  return parseTimeToMinutes(getDepartmentWorkStartTime(department));
 }
 
-export function lateOffsetMinutes(arrivalTime: string): number {
-  return Math.max(0, parseTimeToMinutes(arrivalTime) - officeStartMinutes());
+export function lateOffsetMinutes(
+  arrivalTime: string,
+  department?: Department | null
+): number {
+  return Math.max(
+    0,
+    parseTimeToMinutes(arrivalTime) - officeStartMinutes(department)
+  );
 }
 
 export function countLateArrivalsInMonth(

@@ -7,6 +7,8 @@ import { ROLE_DASHBOARD_PATHS } from "@/lib/constants";
 import type { ThemeMode } from "@/lib/theme/constants";
 import { avatarFromUserMetadata } from "@/lib/utils/avatar";
 
+const MAX_CONTACT_DIGITS = 10;
+
 export interface UpdateProfileInput {
   fullName: string;
   mobileNumber?: string;
@@ -41,15 +43,27 @@ export async function updateProfile(input: UpdateProfileInput) {
     return { error: "Name must be at least 2 characters." };
   }
 
+  const mobileNumber = input.mobileNumber?.replace(/\D/g, "") ?? "";
+  const emergencyContactPhone =
+    input.emergencyContactPhone?.replace(/\D/g, "") ?? "";
+
+  if (mobileNumber.length > MAX_CONTACT_DIGITS) {
+    return { error: "Mobile number must be 10 digits or fewer." };
+  }
+
+  if (emergencyContactPhone.length > MAX_CONTACT_DIGITS) {
+    return { error: "Emergency contact phone must be 10 digits or fewer." };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
     .update({
       full_name: fullName,
-      mobile_number: input.mobileNumber?.trim() || null,
+      mobile_number: mobileNumber || null,
       address: input.address?.trim() || null,
       emergency_contact_name: input.emergencyContactName?.trim() || null,
-      emergency_contact_phone: input.emergencyContactPhone?.trim() || null,
+      emergency_contact_phone: emergencyContactPhone || null,
     })
     .eq("id", profile.id);
 

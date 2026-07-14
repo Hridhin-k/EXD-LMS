@@ -365,16 +365,6 @@ export function TeamManageDialog({
                     </p>
                   )}
                 </div>
-                <div className="mt-4">
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={saveDetails}
-                    disabled={isPending}
-                  >
-                    {isPending ? "Saving…" : "Save changes"}
-                  </Button>
-                </div>
               </section>
 
               <section className="border-t border-border-subtle pt-6">
@@ -507,8 +497,8 @@ export function TeamManageDialog({
                 </p>
               )}
 
-              {!isManagerView && (
-                <div className="flex justify-end border-t border-border-subtle pt-4">
+              <div className="flex flex-col gap-3 border-t border-border-subtle pt-4 sm:flex-row sm:items-center sm:justify-between">
+                {!isManagerView ? (
                   <Button
                     type="button"
                     variant="ghost"
@@ -520,8 +510,19 @@ export function TeamManageDialog({
                     <Trash2 className="h-4 w-4" />
                     Delete team
                   </Button>
-                </div>
-              )}
+                ) : (
+                  <span />
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={saveDetails}
+                  disabled={isPending}
+                  className="sm:min-w-32"
+                >
+                  {isPending ? "Saving…" : "Save changes"}
+                </Button>
+              </div>
             </>
           )}
         </div>

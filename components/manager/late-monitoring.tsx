@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { acknowledgeLateArrival } from "@/lib/actions/late-arrivals";
-import { OFFICE_START_TIME } from "@/lib/constants";
 import { toast } from "@/lib/utils/toast";
 import type { EmployeeSummary, LateArrival } from "@/lib/types/database";
 import {
@@ -27,6 +26,10 @@ import {
   lateStatusLabel,
 } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
+import {
+  getDepartmentWorkStartSummary,
+  getDepartmentWorkStartTime,
+} from "@/lib/utils/work-hours";
 
 type ArrivalWithEmployee = LateArrival & {
   employee: EmployeeSummary;
@@ -73,7 +76,9 @@ export function LateMonitoring({
   );
 
   const awaitingReview = useMemo(
-    () => arrivals.filter((a) => a.status === "reported").length,
+    () =>
+      arrivals.filter((a) => a.source === "self" && a.status === "reported")
+        .length,
     [arrivals]
   );
 
@@ -131,12 +136,17 @@ export function LateMonitoring({
           What this page shows
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-          Employees log when they arrive after the office start time (
-          {formatTime(OFFICE_START_TIME)}). This page lists those entries for{" "}
-          {scopeLabel}, highlights repeat patterns, and lets you mark logs as
-          reviewed.
+          Employees log when they arrive after their department start time. This
+          page lists those entries for {scopeLabel}, highlights repeat patterns,
+          and lets you mark logs as reviewed.
         </p>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+          <div className="rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2.5">
+            <dt className="font-medium text-foreground">Working hours</dt>
+            <dd className="mt-0.5 text-muted">
+              {getDepartmentWorkStartSummary()}
+            </dd>
+          </div>
           <div className="rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2.5">
             <dt className="font-medium text-foreground">Reported</dt>
             <dd className="mt-0.5 text-muted">
@@ -146,7 +156,8 @@ export function LateMonitoring({
           <div className="rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2.5">
             <dt className="font-medium text-foreground">Acknowledged</dt>
             <dd className="mt-0.5 text-muted">
-              You have reviewed the entry. No further action needed.
+              You have reviewed the entry, or it was logged by a reviewer. No
+              further action needed.
             </dd>
           </div>
         </dl>
@@ -246,7 +257,7 @@ export function LateMonitoring({
 
       <Card
         title="All late arrival logs"
-        description={`Latest entries across ${scopeLabel}. Office day starts at ${formatTime(OFFICE_START_TIME)}.`}
+        description={`Latest entries across ${scopeLabel}. Start time follows each employee's department.`}
         tint="info"
       >
         <CardBody className="p-0">
@@ -289,7 +300,15 @@ export function LateMonitoring({
                   <tbody className="divide-y divide-border-subtle">
                     {arrivals.map((a) => {
                       const rowPending = isPending && activeId === a.id;
-                      const minutesLate = lateOffsetMinutes(a.arrival_time);
+                      const requiresReview =
+                        a.source === "self" && a.status === "reported";
+                      const workStartTime = getDepartmentWorkStartTime(
+                        a.employee.department_id
+                      );
+                      const minutesLate = lateOffsetMinutes(
+                        a.arrival_time,
+                        a.employee.department_id
+                      );
 
                       return (
                         <tr key={a.id}>
@@ -301,8 +320,13 @@ export function LateMonitoring({
                               {a.employee.email}
                             </p>
                           </td>
-                          <td className="px-5 py-4 text-muted">
-                            {departmentLabel(a.employee.department_id)}
+                          <td className="px-5 py-4">
+                            <p className="text-muted">
+                              {departmentLabel(a.employee.department_id)}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              Starts {formatTime(workStartTime)}
+                            </p>
                           </td>
                           <td className="whitespace-nowrap px-5 py-4 text-foreground">
                             {formatDate(a.date)}
@@ -329,27 +353,34 @@ export function LateMonitoring({
                             </p>
                           </td>
                           <td className="px-5 py-4">
-                            <Badge variant={a.status}>
-                              {lateStatusLabel(a.status)}
+                            <Badge
+                              variant={requiresReview ? "reported" : "acknowledged"}
+                            >
+                              {requiresReview
+                                ? lateStatusLabel("reported")
+                                : lateStatusLabel("acknowledged")}
                             </Badge>
                             <p className="mt-1 text-[11px] text-muted">
-                              {a.status === "reported"
+                              {requiresReview
                                 ? "Awaiting review"
-                                : "Reviewed"}
+                                : a.source === "superior"
+                                  ? "Logged by reviewer"
+                                  : "Reviewed"}
                             </p>
                           </td>
                           <td className="px-5 py-4">
-                            {a.status === "reported" ? (
+                            {requiresReview ? (
                               <Button
                                 variant="secondary"
                                 size="sm"
+                                className="min-w-20"
                                 disabled={rowPending}
                                 onClick={() => handleAcknowledge(a.id)}
                               >
                                 {rowPending ? (
                                   <Loader2 className="h-4 w-4 animate-spin" />
                                 ) : (
-                                  "Mark reviewed"
+                                  "Review"
                                 )}
                               </Button>
                             ) : (

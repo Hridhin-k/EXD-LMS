@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { markLateForMember } from "@/lib/actions/late-arrivals";
-import { OFFICE_START_TIME } from "@/lib/constants";
 import type { TeamPerson } from "@/lib/types/database";
-import { roleLabel } from "@/lib/utils/format";
+import { departmentLabel, formatTime, roleLabel } from "@/lib/utils/format";
 import { toast } from "@/lib/utils/toast";
+import { getDepartmentWorkStartTime } from "@/lib/utils/work-hours";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -35,10 +35,25 @@ export function MarkLateForMember({
     () =>
       members.map((member) => ({
         value: member.id,
-        label: `${member.full_name} (${roleLabel(member.role)})`,
+        label: `${member.full_name} · ${departmentLabel(
+          member.department_id
+        )} (${roleLabel(member.role)})`,
       })),
     [members]
   );
+  const selectedMember = useMemo(
+    () => members.find((member) => member.id === employeeId) ?? members[0],
+    [employeeId, members]
+  );
+  const selectedStartTime = getDepartmentWorkStartTime(
+    selectedMember?.department_id
+  );
+
+  useEffect(() => {
+    if (arrivalTime < selectedStartTime) {
+      setArrivalTime(selectedStartTime);
+    }
+  }, [arrivalTime, selectedStartTime]);
 
   if (members.length === 0) return null;
 
@@ -91,11 +106,11 @@ export function MarkLateForMember({
           />
 
           <TimePicker
-            label="Arrival time"
+            label={`Arrival time (${formatTime(selectedStartTime)} start)`}
             variant="compact"
             value={arrivalTime}
             onChange={setArrivalTime}
-            minTime={OFFICE_START_TIME}
+            minTime={selectedStartTime}
             stepMinutes={5}
             className="sm:min-w-[9.5rem]"
           />
@@ -119,6 +134,17 @@ export function MarkLateForMember({
             {isPending ? "Saving…" : "Mark late"}
           </Button>
         </div>
+
+        {selectedMember && (
+          <p className="text-xs text-muted">
+            {departmentLabel(selectedMember.department_id)} working hours start
+            at{" "}
+            <span className="font-semibold text-foreground">
+              {formatTime(selectedStartTime)}
+            </span>
+            .
+          </p>
+        )}
 
         {error && (
           <p className="rounded-md border border-error/20 bg-error-muted/30 px-3 py-2 text-xs text-error">

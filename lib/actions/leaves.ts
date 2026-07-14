@@ -20,6 +20,10 @@ export async function createLeaveRequest(input: {
     return { error: "Please provide a reason for your leave request." };
   }
 
+  if (input.endDate < input.startDate) {
+    return { error: "End date cannot be before start date." };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.from("leave_requests").insert({
     employee_id: profile.id,
